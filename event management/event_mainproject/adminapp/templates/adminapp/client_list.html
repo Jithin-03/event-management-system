@@ -1,0 +1,433 @@
+{% extends 'adminapp/admin_base.html' %}
+{% load static %}
+
+{% block title %}Client List{% endblock %}
+{% block page_title %}Client List{% endblock %}
+
+{% block content %}
+<div class="dashboard-content-wrapper">
+    <div class="dashboard-table">
+        <div class="table-header">
+            <div class="header-left">
+                <h3><i class="fas fa-users"></i> Client List</h3>
+            </div>
+            <div class="header-right">
+                <div class="filter-badge">
+                    <span class="badge bg-primary bg-opacity-10 text-primary">
+                        <i class="fas fa-user"></i> Total Clients: {{ clients|length }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>
+                            <div class="client-info">
+                                <div class="client-avatar">
+                                    {{ client.fname|first|upper }}{{ client.lname|first|upper }}
+                                </div>
+                                <div class="client-name-details">
+                                    <span class="client-fullname">{{ client.fname }} {{ client.lname }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="email-info">
+                                <i class="far fa-envelope text-secondary me-2"></i>
+                                <span class="email-address">{{ client.login.email }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="phone-info">
+                                <i class="fas fa-phone-alt text-secondary me-2"></i>
+                                <span class="phone-number">{{ client.phno }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'adminapp:blacklist_client' client.id %}" 
+                               class="btn-action btn-blacklist"
+                               title="Blacklist Client"
+                               onclick="return confirm('Are you sure you want to blacklist this client? They will no longer be able to access their account.')">
+                                <i class="fas fa-ban"></i>
+                                <span class="btn-text">Blacklist</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-users-slash fa-3x mb-3 text-secondary"></i>
+                                <h5 class="text-secondary mb-2">No Clients Found</h5>
+                                <p class="text-muted mb-0">There are no registered clients at the moment.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Dashboard Content Wrapper */
+.dashboard-content-wrapper {
+    padding: 0;
+}
+
+/* Table Header */
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 28px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.header-left h3 i {
+    color: #6366f1;
+    margin-right: 8px;
+}
+
+/* Filter Badge */
+.filter-badge .badge {
+    padding: 8px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 20px;
+}
+
+/* Table Styling */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f8fafc;
+    padding: 16px 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 16px 20px;
+    vertical-align: middle;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Client Info with Avatar */
+.client-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.client-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    text-transform: uppercase;
+}
+
+.client-name-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.client-fullname {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* Email and Phone Info */
+.email-info, .phone-info {
+    display: flex;
+    align-items: center;
+    color: #475569;
+}
+
+.email-address, .phone-number {
+    font-size: 0.95rem;
+}
+
+/* Action Button */
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+}
+
+.btn-blacklist {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #dc2626 !important;
+}
+
+.btn-blacklist:hover {
+    background: rgba(239, 68, 68, 0.2);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+
+.btn-blacklist i {
+    font-size: 0.9rem;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-state i {
+    color: #94a3b8;
+}
+
+.empty-state h5 {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: #64748b;
+}
+
+/* Text Utilities */
+.text-center {
+    text-align: center;
+}
+
+.text-secondary {
+    color: #64748b !important;
+}
+
+.text-muted {
+    color: #94a3b8 !important;
+}
+
+/* Badge Colors */
+.bg-primary {
+    background-color: #6366f1 !important;
+}
+
+.text-primary {
+    color: #4f46e5 !important;
+}
+
+.bg-opacity-10 {
+    --bs-bg-opacity: 0.1;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .btn-action {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-content-wrapper {
+        padding: 0;
+    }
+    
+    .table-header {
+        padding: 20px;
+    }
+    
+    .table thead th {
+        padding: 12px;
+        font-size: 0.8rem;
+    }
+    
+    .table td {
+        padding: 12px;
+        font-size: 0.875rem;
+    }
+    
+    .client-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+    }
+    
+    .email-info, .phone-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    
+    .email-info i, .phone-info i {
+        margin-right: 0 !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .btn-action {
+        width: 100%;
+    }
+    
+    .btn-text {
+        display: inline-block;
+    }
+    
+    .client-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table tbody tr {
+    animation: fadeIn 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+</style>
+
+<!-- Additional Styles for Consistency -->
+<style>
+/* Override any conflicting styles */
+.dashboard-content {
+    padding: 0 !important;
+}
+
+.form-card {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+.form-title {
+    display: none !important;
+}
+
+.custom-table {
+    display: none !important;
+}
+
+.btn-danger-custom {
+    display: none !important;
+}
+
+/* Ensure table header text is readable */
+.table th {
+    color: #0f172a !important;
+}
+
+/* Add hover effect for email and phone */
+.email-address:hover, .phone-number:hover {
+    color: #6366f1;
+    cursor: default;
+}
+
+/* Style for the filter badge */
+.badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.badge i {
+    font-size: 0.9rem;
+}
+
+/* Improve button text visibility */
+.btn-blacklist .btn-text {
+    color: #dc2626;
+    font-weight: 500;
+}
+
+.btn-blacklist:hover .btn-text {
+    color: #b91c1c;
+}
+</style>
+{% endblock %}

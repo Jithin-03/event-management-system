@@ -1,0 +1,135 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+<style>
+    .profile-section {
+        background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%);
+        padding: 100px 0;
+    }
+    .profile-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        border: 1px solid rgba(135,140,83,0.15);
+    }
+    .section-title {
+        color: #878C53;
+        letter-spacing: 3px;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    .section-heading {
+        margin-top: 10px;
+    }
+    .form-label {
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        padding: 14px;
+    }
+    .form-control:disabled {
+        background-color: #f8f9f5;
+        cursor: not-allowed;
+    }
+    .submit-btn {
+        background: linear-gradient(135deg, #878C53, #a3a86b);
+        color: #fff;
+        border: none;
+        padding: 16px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+    }
+    .password-card {
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 30px;
+        border: 1px solid rgba(135, 140, 83, 0.2);
+    }
+    .password-title {
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #878C53;
+    }
+    .password-btn {
+        background: #878C53;
+        color: #fff;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .password-btn:hover {
+        background: #a3a86b;
+        transform: translateY(-2px);
+    }
+</style>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="profile-card">
+                    <!-- ================= HEADING ================= -->
+                    <div class="text-center mb-4">
+                        <span class="section-title">My Profile</span>
+                        <h2 class="section-heading">Account Information</h2>
+                    </div>
+
+                    <!-- ================= PROFILE FORM ================= -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label" for="fname">First Name</label>
+                                <input type="text" class="form-control" id="fname" name="fname" value="{{ user.fname }}" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label" for="lname">Last Name</label>
+                                <input type="text" class="form-control" id="lname" name="lname" value="{{ user.lname }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label" for="email">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ login_info.email }}" disabled required>
+                                <small class="text-muted">Email cannot be changed</small>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label" for="phno">Phone Number</label>
+                                <input type="text" class="form-control" id="phno" name="phno" value="{{ user.phno }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-5">
+                            <button type="submit" class="submit-btn">Update Profile</button>
+                        </div>
+                    </form>
+                    
+                    <!-- ================= CHANGE PASSWORD ================= -->
+                    <div class="password-card">
+                        <h4 class="password-title">Change Password</h4>
+                        <p class="mb-4">Update your account password to keep your account secure.</p>
+                        <a href="{% url 'clientapp:change_password' %}" class="password-btn">Change Password</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

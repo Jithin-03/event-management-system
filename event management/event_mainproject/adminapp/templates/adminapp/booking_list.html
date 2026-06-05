@@ -1,0 +1,994 @@
+{% extends 'adminapp/admin_base.html' %}
+
+{% block title %}Booking Management{% endblock %}
+{% block page_title %}Booking Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-content-wrapper">
+    <div class="dashboard-table">
+        <div class="table-header">
+            <div class="header-left">
+                <h3><i class="fas fa-calendar-check"></i> Booking Management</h3>
+            </div>
+            <div class="header-right">
+                <div class="filter-badge">
+                    <span class="badge bg-primary bg-opacity-10 text-primary">
+                        <i class="fas fa-calendar"></i> Total: {{ bookings|length }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simple Filter Buttons -->
+        <div class="filter-section">
+            <div class="filter-buttons">
+                <a href="{% url 'adminapp:booking_list' %}" class="filter-btn {% if not request.GET.filter %}active{% endif %}">
+                    <i class="fas fa-list me-1"></i> All
+                </a>
+                <a href="?filter=pending" class="filter-btn {% if request.GET.filter == 'pending' %}active{% endif %}">
+                    <i class="fas fa-clock me-1" style="color: #854d0e;"></i> Pending
+                </a>
+                <a href="?filter=approved" class="filter-btn {% if request.GET.filter == 'approved' %}active{% endif %}">
+                    <i class="fas fa-check-circle me-1" style="color: #166534;"></i> Approved
+                </a>
+                <a href="?filter=rejected" class="filter-btn {% if request.GET.filter == 'rejected' %}active{% endif %}">
+                    <i class="fas fa-times-circle me-1" style="color: #991b1b;"></i> Rejected
+                </a>
+                <a href="?filter=paid" class="filter-btn {% if request.GET.filter == 'paid' %}active{% endif %}">
+                    <i class="fas fa-credit-card me-1" style="color: #1e40af;"></i> Paid
+                </a>
+                <a href="?filter=verified" class="filter-btn {% if request.GET.filter == 'verified' %}active{% endif %}">
+                    <i class="fas fa-check-circle me-1" style="color: #166534;"></i> Verified
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Client</th>
+                        <th>Category</th>
+                        <th>Package</th>
+                        <th>Event Date</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td class="fw-bold text-dark">#{{ b.id }}</td>
+                        <td>
+                            <div class="client-info">
+                                <span class="client-name">{{ b.user.fname }} {{ b.user.lname }}</span>
+                                <small class="client-email text-secondary">{{ b.user.login.email }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="category-name">{{ b.category.name }}</span>
+                        </td>
+                        <td>
+                            <span class="package-name">{{ b.package.name }}</span>
+                        </td>
+                        <td>
+                            <span class="event-date">
+                                <i class="far fa-calendar-alt me-1"></i>
+                                {{ b.event_date|date:"d M Y" }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if b.is_custom_plan %}
+                                <span class="badge" style="background: #ede9fe; color: #6d28d9;">
+                                    <i class="fas fa-pencil-alt me-1"></i>Custom
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: #dcfce7; color: #166534;">
+                                    <i class="fas fa-check-circle me-1"></i>Direct
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if b.status == 'approved' %}
+                                <span class="badge" style="background: #dcfce7; color: #166534;">
+                                    <i class="fas fa-check-circle me-1"></i>Approved
+                                </span>
+                            {% elif b.status == 'rejected' %}
+                                <span class="badge" style="background: #fee2e2; color: #991b1b;">
+                                    <i class="fas fa-times-circle me-1"></i>Rejected
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: #fef9c3; color: #854d0e;">
+                                    <i class="fas fa-clock me-1"></i>Pending
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if b.payment_status == 'verified' %}
+                                <span class="badge" style="background: #dcfce7; color: #166534;">
+                                    <i class="fas fa-check-circle me-1"></i>Verified
+                                </span>
+                            {% elif b.payment_status == 'paid' %}
+                                <span class="badge" style="background: #dbeafe; color: #1e40af;">
+                                    <i class="fas fa-credit-card me-1"></i>Paid
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: #fef9c3; color: #854d0e;">
+                                    <i class="fas fa-hourglass-half me-1"></i>Pending
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <!-- View Details Button (Always Visible) -->
+                                <button type="button" 
+                                        class="btn-action btn-view" 
+                                        title="View Details"
+                                        onclick="showBookingDetails({{ b.id }})">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+
+                                {% if b.status == 'pending' %}
+                                    <a href="{% url 'adminapp:approve_booking' b.id %}" 
+                                       class="btn-action btn-approve" 
+                                       title="Approve Booking"
+                                       onclick="return confirm('Are you sure you want to approve this booking?')">
+                                        <i class="fas fa-check"></i>
+                                    </a>
+                                    <a href="{% url 'adminapp:reject_booking' b.id %}" 
+                                       class="btn-action btn-reject" 
+                                       title="Reject Booking"
+                                       onclick="return confirm('Are you sure you want to reject this booking?')">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                {% endif %}
+
+                                {% if b.status == 'approved' and b.payment_status == 'paid' %}
+                                    <a href="{% url 'adminapp:verify_payment' b.id %}" 
+                                       class="btn-action btn-verify" 
+                                       title="Verify Payment"
+                                       onclick="return confirm('Verify payment for this booking?')">
+                                        <i class="fas fa-check-circle"></i>
+                                    </a>
+                                {% endif %}
+
+                                {% if b.payment_status == 'verified' %}
+                                    <a href="{% url 'adminapp:admin_chat' b.id %}" 
+                                       class="btn-action btn-chat" 
+                                       title="Chat with Client">
+                                        <i class="fas fa-comments"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-calendar-times fa-3x mb-3 text-secondary"></i>
+                                <h5 class="text-secondary mb-2">No Bookings Found</h5>
+                                <p class="text-muted mb-0">There are no bookings to display at the moment.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Details Modal (keep as is) -->
+<div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-labelledby="bookingDetailsModalLabel" aria-hidden="true">
+    <!-- ... modal content same as before ... -->
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bookingDetailsModalLabel">
+                    <i class="fas fa-calendar-check me-2" style="color: #6366f1;"></i>
+                    Booking Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalBodyContent">
+                <!-- Content will be loaded dynamically via JavaScript -->
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-secondary">Loading booking details...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary-custom" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Dashboard Content Wrapper */
+.dashboard-content-wrapper {
+    padding: 0;
+}
+
+/* Table Header */
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 28px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.header-left h3 i {
+    color: #6366f1;
+    margin-right: 8px;
+}
+
+/* Filter Section */
+.filter-section {
+    padding: 16px 28px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: #64748b;
+    background: white;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.filter-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #1e293b;
+}
+
+.filter-btn.active {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: white;
+}
+
+.filter-btn.active i {
+    color: white !important;
+}
+
+/* Filter Badge */
+.filter-badge .badge {
+    padding: 8px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* Table Styling */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f8fafc;
+    padding: 16px 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 16px 20px;
+    vertical-align: middle;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Client Info */
+.client-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.client-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.client-email {
+    font-size: 0.8rem;
+}
+
+/* Category and Package Names */
+.category-name, .package-name {
+    font-weight: 500;
+    color: #1e293b;
+}
+
+/* Event Date */
+.event-date {
+    font-size: 0.9rem;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.event-date i {
+    color: #6366f1;
+}
+
+/* Badge Base Styles */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    border: none;
+}
+
+.badge i {
+    font-size: 0.7rem;
+}
+
+/* Action Buttons Container */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Action Button Base */
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+}
+
+/* Button Variants */
+.btn-view {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: #4f46e5 !important;
+}
+
+.btn-view:hover {
+    background: rgba(99, 102, 241, 0.2);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.btn-approve {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    color: #059669 !important;
+}
+
+.btn-approve:hover {
+    background: rgba(16, 185, 129, 0.2);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+}
+
+.btn-reject {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #dc2626 !important;
+}
+
+.btn-reject:hover {
+    background: rgba(239, 68, 68, 0.2);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+
+.btn-verify {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: #4f46e5 !important;
+}
+
+.btn-verify:hover {
+    background: rgba(99, 102, 241, 0.2);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.btn-chat {
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    color: #7c3aed !important;
+}
+
+.btn-chat:hover {
+    background: rgba(139, 92, 246, 0.2);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-state i {
+    color: #94a3b8;
+}
+
+.empty-state h5 {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: #64748b;
+}
+
+/* Text Utilities */
+.text-dark {
+    color: #0f172a !important;
+}
+
+.text-secondary {
+    color: #64748b !important;
+}
+
+.text-muted {
+    color: #94a3b8 !important;
+}
+
+.fw-bold {
+    font-weight: 700 !important;
+}
+
+/* Modal Styling */
+.modal-content {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    border-bottom: none;
+    padding: 20px 24px;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+.modal-title {
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+.modal-body {
+    padding: 0;
+}
+
+.modal-footer {
+    border-top: 1px solid #e2e8f0;
+    padding: 16px 24px;
+}
+
+/* Secondary Button */
+.btn-secondary-custom {
+    background: white;
+    color: #64748b;
+    padding: 8px 20px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.btn-secondary-custom:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #1e293b;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .table th, .table td {
+        padding: 14px 16px;
+    }
+}
+
+@media (max-width: 992px) {
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .btn-action {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-content-wrapper {
+        padding: 0;
+    }
+    
+    .table-header {
+        padding: 20px;
+    }
+    
+    .filter-section {
+        padding: 16px 20px;
+    }
+    
+    .filter-buttons {
+        gap: 8px;
+    }
+    
+    .filter-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+    
+    .table th, .table td {
+        padding: 12px;
+        font-size: 0.875rem;
+    }
+    
+    .badge {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+    
+    .btn-action {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .event-date {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .filter-buttons {
+        flex-direction: column;
+    }
+    
+    .filter-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .btn-action {
+        width: 100%;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table tbody tr {
+    animation: fadeIn 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+</style>
+
+<script>
+// Function to fetch and display booking details
+function showBookingDetails(bookingId) {
+    const modal = new bootstrap.Modal(document.getElementById('bookingDetailsModal'));
+    const modalBody = document.getElementById('modalBodyContent');
+    
+    // Show loading state
+    modalBody.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-secondary">Loading booking details...</p>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Fetch booking details from server
+    fetch(`/admin-dashboard/get-booking-details/${bookingId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayBookingDetails(data.booking);
+            } else {
+                modalBody.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                        <h5 class="text-danger">Error</h5>
+                        <p class="text-secondary">${data.error || 'Failed to load booking details'}</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            modalBody.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger">Error</h5>
+                    <p class="text-secondary">Failed to load booking details. Please try again.</p>
+                </div>
+            `;
+        });
+}
+
+// Function to display booking details in modal
+function displayBookingDetails(booking) {
+    const modalBody = document.getElementById('modalBodyContent');
+    
+    // Format services HTML with null check
+    let servicesHtml = '';
+    if (booking.services && booking.services.length > 0) {
+        booking.services.forEach(service => {
+            servicesHtml += `
+                <div class="service-item-detail">
+                    <span class="service-name-detail">${service.name || 'Unknown Service'}</span>
+                    <span class="service-price-detail">₹${service.price || 0}</span>
+                </div>
+            `;
+        });
+    } else {
+        servicesHtml = '<p class="text-secondary text-center py-3">No services selected yet</p>';
+    }
+    
+    // Build complete HTML with fallback values
+    modalBody.innerHTML = `
+        <!-- Client Information -->
+        <div class="booking-detail-section">
+            <h6><i class="fas fa-user-circle"></i> Client Information</h6>
+            <div class="client-info-modal">
+                <div class="client-info-row">
+                    <div class="client-info-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="client-info-text">
+                        <div class="label">Name</div>
+                        <div class="value">${booking.client_name || 'N/A'}</div>
+                    </div>
+                </div>
+                <div class="client-info-row">
+                    <div class="client-info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="client-info-text">
+                        <div class="label">Email</div>
+                        <div class="value">${booking.client_email || 'N/A'}</div>
+                    </div>
+                </div>
+                <div class="client-info-row">
+                    <div class="client-info-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="client-info-text">
+                        <div class="label">Phone</div>
+                        <div class="value">${booking.client_phone || 'N/A'}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Booking Information -->
+        <div class="booking-detail-section">
+            <h6><i class="fas fa-calendar-alt"></i> Booking Information</h6>
+            <div class="detail-grid">
+                <div class="detail-row">
+                    <span class="detail-label">Booking ID:</span>
+                    <span class="detail-value">#${booking.id || 'N/A'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Category:</span>
+                    <span class="detail-value">${booking.category || 'Not Selected'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Package:</span>
+                    <span class="detail-value">${booking.package || 'Not Selected'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Event Date:</span>
+                    <span class="detail-value">${booking.event_date || 'Not Set'}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Booking Type:</span>
+                    <span class="detail-value">
+                        <span class="badge" style="${booking.is_custom ? 'background: #ede9fe; color: #6d28d9;' : 'background: #dcfce7; color: #166534;'}">
+                            <i class="fas ${booking.is_custom ? 'fa-pencil-alt' : 'fa-check-circle'} me-1"></i>
+                            ${booking.is_custom ? 'Custom' : 'Direct'}
+                        </span>
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status Information -->
+        <div class="booking-detail-section">
+            <h6><i class="fas fa-info-circle"></i> Status Information</h6>
+            <div class="detail-grid">
+                <div class="detail-row">
+                    <span class="detail-label">Booking Status:</span>
+                    <span class="detail-value">
+                        <span class="badge" style="${booking.status === 'approved' ? 'background: #dcfce7; color: #166534;' : 
+                                                     booking.status === 'rejected' ? 'background: #fee2e2; color: #991b1b;' : 
+                                                     'background: #fef9c3; color: #854d0e;'}">
+                            <i class="fas ${booking.status === 'approved' ? 'fa-check-circle' : 
+                                          booking.status === 'rejected' ? 'fa-times-circle' : 
+                                          'fa-clock'} me-1"></i>
+                            ${booking.status ? booking.status.charAt(0).toUpperCase() + booking.status.slice(1) : 'Pending'}
+                        </span>
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Status:</span>
+                    <span class="detail-value">
+                        <span class="badge" style="${booking.payment_status === 'verified' ? 'background: #dcfce7; color: #166534;' : 
+                                                     booking.payment_status === 'paid' ? 'background: #dbeafe; color: #1e40af;' : 
+                                                     'background: #fef9c3; color: #854d0e;'}">
+                            <i class="fas ${booking.payment_status === 'verified' ? 'fa-check-circle' : 
+                                          booking.payment_status === 'paid' ? 'fa-credit-card' : 
+                                          'fa-hourglass-half'} me-1"></i>
+                            ${booking.payment_status ? booking.payment_status.charAt(0).toUpperCase() + booking.payment_status.slice(1) : 'Pending'}
+                        </span>
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Services Selected -->
+        <div class="booking-detail-section">
+            <h6><i class="fas fa-concierge-bell"></i> Services Selected (${booking.services ? booking.services.length : 0})</h6>
+            <div class="services-list">
+                ${servicesHtml}
+            </div>
+        </div>
+        
+        <!-- Financial Summary -->
+        <div class="booking-detail-section">
+            <h6><i class="fas fa-rupee-sign"></i> Financial Summary</h6>
+            <div class="detail-grid">
+                <div class="detail-row">
+                    <span class="detail-label">Subtotal (Services):</span>
+                    <span class="detail-value">₹${booking.services_subtotal || 0}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Package Price:</span>
+                    <span class="detail-value">₹${booking.package_price || 0}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Advance Amount (10%):</span>
+                    <span class="detail-value">₹${booking.advance_amount || 0}</span>
+                </div>
+                <div class="total-amount">
+                    <span class="total-label">Total Amount:</span>
+                    <span class="total-value">₹${booking.total_amount || 0}</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+</script>
+
+<!-- Modal Detail Styles -->
+<style>
+.booking-detail-section {
+    padding: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.booking-detail-section:last-child {
+    border-bottom: none;
+}
+
+.booking-detail-section h6 {
+    color: #6366f1;
+    font-weight: 600;
+    margin-bottom: 16px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.booking-detail-section h6 i {
+    font-size: 1rem;
+}
+
+.detail-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: #64748b;
+}
+
+.detail-value {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.service-item-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border-left: 4px solid #6366f1;
+}
+
+.service-item-detail:last-child {
+    margin-bottom: 0;
+}
+
+.service-name-detail {
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.service-price-detail {
+    font-weight: 700;
+    color: #059669;
+}
+
+.total-amount {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    font-weight: 600;
+}
+
+.total-amount .total-label {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.total-amount .total-value {
+    font-size: 1.25rem;
+}
+
+/* Client Info in Modal */
+.client-info-modal {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.client-info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.client-info-row:last-child {
+    margin-bottom: 0;
+}
+
+.client-info-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(99, 102, 241, 0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6366f1;
+}
+
+.client-info-text {
+    flex: 1;
+}
+
+.client-info-text .label {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.client-info-text .value {
+    font-weight: 600;
+    color: #1e293b;
+}
+</style>
+{% endblock %}

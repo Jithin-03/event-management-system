@@ -1,0 +1,366 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<style>
+    .booking-section {
+        background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%);
+        padding: 100px 0;
+    }
+    .booking-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        border: 1px solid rgba(135,140,83,0.15);
+    }
+    .package-info {
+        background: rgba(135, 140, 83, 0.1);
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 25px;
+        border-left: 4px solid #878C53;
+    }
+    .section-title {
+        color: #878C53;
+        letter-spacing: 3px;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    .section-heading {
+        margin-top: 10px;
+    }
+    .form-label {
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    .date-input {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+    }
+    .service-option {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .service-option:hover {
+        background-color: rgba(135,140,83,0.05);
+    }
+    .service-option.selected {
+        background: rgba(135,140,83,0.08);
+        border-color: #878C53;
+    }
+    .service-checkbox {
+        margin-right: 10px;
+        accent-color: #878C53;
+        transform: scale(1.2);
+    }
+    .service-name {
+        flex-grow: 1;
+    }
+    .service-price {
+        color: #878C53;
+        font-weight: 600;
+    }
+    .included-badge {
+        color: #28a745;
+        font-size: 12px;
+        margin-left: 6px;
+        font-weight: 600;
+    }
+    .package-summary {
+        background: #f8f9f5;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px dashed #878C53;
+        margin: 25px 0;
+    }
+    .submit-btn {
+        background: linear-gradient(135deg, #878C53, #a3a86b);
+        color: #fff;
+        border: none;
+        padding: 16px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+    }
+    .terms-section {
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 12px;
+        padding: 20px;
+        margin: 25px 0;
+        border: 1px solid rgba(135, 140, 83, 0.2);
+    }
+    .terms-title {
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #878C53;
+    }
+    .terms-content {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .terms-checkbox {
+        margin-right: 8px;
+    }
+    .terms-note {
+        margin-top: 15px;
+        padding: 12px;
+        background-color: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid #ffc107;
+        border-radius: 4px;
+    }
+    .terms-note-title {
+        font-weight: 600;
+        color: #856404;
+        margin-bottom: 5px;
+    }
+    .validation-message {
+        color: #dc3545;
+        font-size: 14px;
+        margin-top: 10px;
+        padding: 10px;
+        background-color: rgba(220, 53, 69, 0.1);
+        border-radius: 6px;
+        display: none;
+    }
+    .custom-package-note {
+        background: rgba(220, 53, 69, 0.05);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 20px;
+        border-left: 4px solid #dc3545;
+    }
+    .custom-package-note-title {
+        font-weight: 600;
+        color: #dc3545;
+        margin-bottom: 5px;
+    }
+</style>
+
+<section class="booking-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="booking-card">
+                    <!-- ================= PACKAGE INFO ================= -->
+                    {% if package %}
+                    <div class="package-info">
+                        <h4 class="mb-0">Customizing: {{ package.name }}</h4>
+                    </div>
+                    
+                    <!-- CUSTOM PACKAGE NOTE -->
+                    <div class="custom-package-note">
+                        <div class="custom-package-note-title">Important Note:</div>
+                        <p>To customize this package, you must select at least one additional service. If you only want the package services, please choose the direct booking option instead.</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- ================= HEADING ================= -->
+                    <div class="text-center mb-4">
+                        <span class="section-title">Event Booking</span>
+                        <h2 class="section-heading">
+                            {% if package %}
+                            Customize Your Package
+                            {% else %}
+                            Book Your Event
+                            {% endif %}
+                        </h2>
+                    </div>
+
+                    <!-- ================= FORM ================= -->
+                    <form method="POST" id="bookingForm">
+                        {% csrf_token %}
+
+                        <!-- ✅ IMPORTANT : SEND CATEGORY -->
+                        {% if category %}
+                        <input type="hidden" name="category" value="{{ category.category_id }}">
+                        {% endif %}
+
+                        <!-- ✅ IMPORTANT : SEND PACKAGE -->
+                        {% if package %}
+                        <input type="hidden" name="package" value="{{ package.package_id }}">
+                        {% endif %}
+
+                        <!-- ================= EVENT DATE ================= -->
+                        <div class="mb-4">
+                            <label class="form-label">Event Date</label>
+                            <input type="date" 
+                                   name="event_date" 
+                                   required 
+                                   class="date-input"
+                                   min="">
+                        </div>
+
+                        <!-- ================= SERVICES ================= -->
+                        <div class="mb-4">
+                            <label class="form-label">Select Services</label>
+                            <div class="row">
+                                {% for s in services %}
+                                <div class="col-md-6 mb-3">
+                                    <label class="service-option {% if s in pre_selected_services %}selected{% endif %}">
+                                        <div>
+
+                                            {% if s in pre_selected_services %}
+                                                <!-- Visible but disabled -->
+                                                <input type="checkbox"
+                                                       checked
+                                                       disabled
+                                                       class="service-checkbox">
+
+                                                <!-- Hidden value sent to backend -->
+                                                <input type="hidden" name="service" value="{{ s.id }}">
+                                            {% else %}
+                                                <input type="checkbox"
+                                                       name="service"
+                                                       value="{{ s.id }}"
+                                                       class="service-checkbox">
+                                            {% endif %}
+
+                                            <span class="service-name">{{ s.name }}</span>
+
+                                            {% if s in pre_selected_services %}
+                                                <span class="included-badge">(Included)</span>
+                                            {% endif %}
+                                        </div>
+
+                                        <span class="service-price">₹ {{ s.price }}</span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- ================= PACKAGE SUMMARY ================= -->
+                        {% if package %}
+                        <div class="package-summary">
+                            <h5>Package Price</h5>
+                            <p class="mb-0" style="color:#878C53;font-weight:700;font-size:18px;">
+                                ₹ {{ package.price }}
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        <!-- ================= TERMS AND CONDITIONS ================= -->
+                        <div class="terms-section">
+                            <h5 class="terms-title">Terms and Conditions</h5>
+                            <div class="terms-content">
+                                <p>By proceeding with this booking, you agree to the following terms:</p>
+                                <ul>
+                                    <li>All bookings require admin approval before confirmation</li>
+                                     <li>in case of customize packages price will be added based on selected additinal services</li>
+                                    <li>A 10% advance payment is required within 48 hours of approval</li>
+                                    <li>full amount is discussed and paid directly with the event manager on site</li>
+                                    <li>package price is only for reference, final price may vary based on your specific requirements and will be communicated after approval based on your needs</li>
+                                    <li>Read service details carefully before selecting</li>
+                                </ul>
+                                
+                                <div class="terms-note">
+                                    <div class="terms-note-title">Important Notice:</div>
+                                    <p>After booking submission, our team will review your request. Once approved, you'll receive a request  with payment instructions for the advance amount. Please note that your booking is not confirmed until the advance payment is received.</p>
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <input type="checkbox" 
+                                           name="terms" 
+                                           id="terms" 
+                                           class="terms-checkbox" 
+                                           required>
+                                    <label for="terms">I have read and agree to all terms and conditions</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ================= SUBMIT ================= -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="submit-btn">
+                                {% if package %}
+                                Confirm Custom Booking
+                                {% else %}
+                                Book Event
+                                {% endif %}
+                            </button>
+                        </div>
+                        
+                        <!-- VALIDATION MESSAGE -->
+                        <div class="validation-message" id="validationMessage">
+                            Please select at least one additional service to customize your package.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Set minimum date to 7 days from today
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.querySelector('input[name="event_date"]');
+        const today = new Date();
+        const minDate = new Date();
+        minDate.setDate(today.getDate() + 7);
+        
+        // Format date as YYYY-MM-DD
+        const formattedDate = minDate.toISOString().split('T')[0];
+        dateInput.min = formattedDate;
+        
+        // Set placeholder text
+        dateInput.placeholder = `Select date (minimum ${formattedDate})`;
+        
+        // Form validation
+        const bookingForm = document.getElementById('bookingForm');
+        const validationMessage = document.getElementById('validationMessage');
+        
+        bookingForm.addEventListener('submit', function(event) {
+            // Only validate for package bookings (custom packages)
+            if ('{{ package }}') {
+                const checkboxes = document.querySelectorAll('input[name="service"]:not([type="hidden"])');
+                let isChecked = false;
+                
+                checkboxes.forEach(checkbox => {
+                    if (checkbox.checked) {
+                        isChecked = true;
+                    }
+                });
+                
+                if (!isChecked) {
+                    event.preventDefault();
+                    validationMessage.style.display = 'block';
+                    
+                    // Scroll to the error message
+                    validationMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // Add animation to draw attention
+                    validationMessage.style.animation = 'pulse 1s infinite';
+                } else {
+                    validationMessage.style.display = 'none';
+                }
+            }
+        });
+    });
+    
+    // Add pulse animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+{% endblock %}

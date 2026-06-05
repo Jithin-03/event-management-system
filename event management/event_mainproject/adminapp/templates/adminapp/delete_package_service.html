@@ -1,0 +1,12 @@
+{% extends 'adminapp/admin_base.html' %}
+{% block title %}Delete Package{% endblock %}
+{% block page_title %}Delete Package{% endblock %}
+
+{% block content %}
+<h4>Are you sure you want to delete the package "{{ package.name }}"?</h4>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'adminapp:package_service_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

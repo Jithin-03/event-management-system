@@ -1,0 +1,128 @@
+{% extends "index_nav.html" %}
+{% load static %}
+
+{% block main_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center min-vh-100 align-items-center">
+        <div class="col-lg-5 col-md-8">
+
+            <div class="registration-card">
+
+                <!-- Header -->
+                <div class="card-header text-center">
+                    <h2>Register</h2>
+                    <p>Create a new account to get started.</p>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Registration Form -->
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% for field in form %}
+                            <div class="mb-4">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label|default:field.name|title|cut:"_" }}</label>
+                                <div class="input-block">
+                                    {{ field }}
+                                </div>
+                                {% if field.errors %}
+                                    <div class="text-danger">
+                                        {% for error in field.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="cus-btn">Register</button>
+                        </div>
+                        
+                        <!-- Footer links -->
+                        <div class="mt-4 text-center">
+                            <p>Already have an account? <a href="{% url 'login' %}" class="hover-content">Login here</a></p>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Add custom CSS for registration form styling -->
+<style>
+.registration-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.registration-card .card-header {
+    background: linear-gradient(135deg, #878C53 0%, #6B7333 100%);
+    color: #ffffff;
+    padding: 2rem;
+    border: none;
+}
+
+.registration-card .card-header h2 {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.registration-card .card-body {
+    padding: 2rem;
+}
+
+.input-block {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.input-block input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.input-block input:focus {
+    border-color: #878C53;
+    box-shadow: 0 0 0 0.2rem rgba(135, 140, 83, 0.25);
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.btn-close {
+    filter: brightness(0) invert(1);
+}
+
+.errorlist {
+    color: red;
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 5px;
+}
+</style>
+{% endblock %}

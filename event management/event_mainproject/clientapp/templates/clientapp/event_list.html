@@ -1,0 +1,84 @@
+{% extends 'clientapp/base_nav.html' %}
+
+{% load static %}
+
+{% block main_content %}
+
+
+<div class="container mt-5 mb-5">
+
+
+    <h2 class="text-center mb-4">
+
+        Our Categories
+
+    </h2>
+
+
+    <div class="row">
+
+
+        {% for category in categories %}
+
+
+        <div class="col-md-4">
+
+
+            <div class="card shadow mb-4 border-0">
+
+
+                {% if category.image %}
+
+                <img src="{{ category.image.url }}"
+                     class="card-img-top"
+                     style="height:220px; object-fit:cover;">
+
+                {% endif %}
+
+
+                <div class="card-body text-center">
+
+
+                    <h4>
+
+                        {{ category.name }}
+
+                    </h4>
+
+
+                    <p>
+
+                        {{ category.description }}
+
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+        {% empty %}
+
+
+        <div class="col-12 text-center">
+
+            <h4>No Categories Available</h4>
+
+        </div>
+
+
+        {% endfor %}
+
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}

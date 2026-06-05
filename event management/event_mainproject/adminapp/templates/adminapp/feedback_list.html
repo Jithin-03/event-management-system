@@ -1,0 +1,496 @@
+{% extends 'adminapp/admin_base.html' %}
+
+{% block title %}Feedback & Complaints{% endblock %}
+{% block page_title %}Feedback & Complaints{% endblock %}
+
+{% block content %}
+<div class="dashboard-content-wrapper">
+    <div class="dashboard-table">
+        <div class="table-header">
+            <div class="header-left">
+                <h3><i class="fas fa-comment-alt"></i> User Feedback & Complaints</h3>
+            </div>
+            <div class="header-right">
+                <div class="filter-badge">
+                    <span class="badge bg-primary bg-opacity-10 text-primary">
+                        <i class="fas fa-comments"></i> Total: {{ feedbacks|length }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simple Filter Buttons -->
+        {% comment %} <div class="filter-section">
+            <div class="filter-buttons">
+                <a href="{% url 'adminapp:feedback_list' %}" class="filter-btn {% if not request.GET.filter %}active{% endif %}">
+                    <i class="fas fa-list me-1"></i> All
+                </a>
+                <a href="?filter=feedback" class="filter-btn {% if request.GET.filter == 'feedback' %}active{% endif %}">
+                    <i class="fas fa-smile me-1" style="color: #166534;"></i> Feedback
+                </a>
+                <a href="?filter=complaint" class="filter-btn {% if request.GET.filter == 'complaint' %}active{% endif %}">
+                    <i class="fas fa-exclamation-triangle me-1" style="color: #991b1b;"></i> Complaints
+                </a>
+            </div>
+        </div> {% endcomment %}
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Booking</th>
+                        <th>Type</th>
+                        <th>Rating</th>
+                        <th>Review</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fb in feedbacks %}
+                    <tr>
+                        <td>
+                            <div class="client-info">
+                                <span class="client-name">{{ fb.user.fname }} {{ fb.user.lname }}</span>
+                                <small class="client-email text-secondary">{{ fb.user.login.email }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if fb.booking %}
+                                <span class="badge" style="background: #ede9fe; color: #6d28d9;">
+                                    <i class="fas fa-calendar-check me-1"></i> #{{ fb.booking.id }}
+                                </span>
+                            {% else %}
+                                <span class="text-secondary">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if fb.type == "complaint" %}
+                                <span class="badge" style="background: #fee2e2; color: #991b1b;">
+                                    <i class="fas fa-exclamation-circle me-1"></i> Complaint
+                                </span>
+                            {% else %}
+                                <span class="badge" style="background: #dcfce7; color: #166534;">
+                                    <i class="fas fa-smile me-1"></i> Feedback
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if fb.rating %}
+                                <div class="rating-stars">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= fb.rating %}
+                                            <i class="fas fa-star" style="color: #fbbf24;"></i>
+                                        {% else %}
+                                            <i class="far fa-star" style="color: #cbd5e1;"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="ms-1 rating-number">{{ fb.rating }}/5</span>
+                                </div>
+                            {% else %}
+                                <span class="text-secondary">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="review-text" title="{{ fb.review }}">
+                                {{ fb.review|truncatechars:50 }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="event-date">
+                                <i class="far fa-calendar-alt me-1"></i>
+                                {{ fb.created_at|date:"d M Y" }}
+                                <small class="text-secondary d-block">{{ fb.created_at|date:"H:i" }}</small>
+                            </span>
+                        </td>
+                        <td>
+                            <form action="{% url 'adminapp:delete_feedback' fb.id %}" method="POST" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" 
+                                        class="btn-action btn-delete"
+                                        title="Delete Feedback"
+                                        onclick="return confirm('Are you sure you want to delete this feedback?');">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-comment-slash fa-3x mb-3 text-secondary"></i>
+                                <h5 class="text-secondary mb-2">No Feedback Found</h5>
+                                <p class="text-muted mb-0">There are no feedback or complaints to display at the moment.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Dashboard Content Wrapper */
+.dashboard-content-wrapper {
+    padding: 0;
+}
+
+/* Table Header */
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 28px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.header-left h3 i {
+    color: #6366f1;
+    margin-right: 8px;
+}
+
+/* Filter Section */
+.filter-section {
+    padding: 16px 28px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: #64748b;
+    background: white;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.filter-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #1e293b;
+}
+
+.filter-btn.active {
+    background: #6366f1;
+    border-color: #6366f1;
+    color: white;
+}
+
+.filter-btn.active i {
+    color: white !important;
+}
+
+/* Filter Badge */
+.filter-badge .badge {
+    padding: 8px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 20px;
+}
+
+/* Table Styling */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f8fafc;
+    padding: 16px 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.table td {
+    padding: 16px 20px;
+    vertical-align: middle;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Client Info */
+.client-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.client-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.client-email {
+    font-size: 0.8rem;
+}
+
+/* Badge Base Styles */
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    border: none;
+}
+
+.badge i {
+    font-size: 0.7rem;
+}
+
+/* Rating Stars */
+.rating-stars {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.rating-stars i {
+    font-size: 0.85rem;
+    margin-right: 2px;
+}
+
+.rating-number {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.85rem;
+}
+
+/* Review Text */
+.review-text {
+    max-width: 250px;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    cursor: help;
+}
+
+/* Event Date */
+.event-date {
+    font-size: 0.85rem;
+    color: #475569;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.event-date i {
+    color: #6366f1;
+}
+
+/* Action Button */
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+}
+
+.btn-delete {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #dc2626 !important;
+}
+
+.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-state i {
+    color: #94a3b8;
+}
+
+.empty-state h5 {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: #64748b;
+}
+
+/* Text Utilities */
+.text-secondary {
+    color: #64748b !important;
+}
+
+.text-muted {
+    color: #94a3b8 !important;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .table th, .table td {
+        padding: 14px 16px;
+    }
+}
+
+@media (max-width: 992px) {
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .review-text {
+        max-width: 200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-content-wrapper {
+        padding: 0;
+    }
+    
+    .table-header {
+        padding: 20px;
+    }
+    
+    .filter-section {
+        padding: 16px 20px;
+    }
+    
+    .filter-buttons {
+        gap: 8px;
+    }
+    
+    .filter-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+    
+    .table th, .table td {
+        padding: 12px;
+        font-size: 0.875rem;
+    }
+    
+    .badge {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+    
+    .btn-action {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .review-text {
+        max-width: 150px;
+        font-size: 0.8rem;
+    }
+    
+    .rating-stars i {
+        font-size: 0.75rem;
+    }
+    
+    .rating-number {
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .filter-buttons {
+        flex-direction: column;
+    }
+    
+    .filter-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .review-text {
+        max-width: 120px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .btn-action {
+        width: 100%;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table tbody tr {
+    animation: fadeIn 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+</style>
+{% endblock %}

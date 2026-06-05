@@ -1,0 +1,256 @@
+{% extends 'adminapp/admin_base.html' %}
+{% load static %}
+
+{% block title %}Service List{% endblock %}
+{% block page_title %}Manage Services{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+
+    <div class="page-header">
+        <h3><i class="fas fa-concierge-bell"></i> Service List</h3>
+        <a href="{% url 'adminapp:add_service' %}" class="btn btn-primary-custom">
+            <i class="fas fa-plus"></i> Add Service
+        </a>
+    </div>
+
+    <div class="service-grid">
+        {% for service in services %}
+        <div class="service-card">
+            <div class="service-image">
+                {% if service.image %}
+                    <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                {% else %}
+                    <div class="no-image">No Image</div>
+                {% endif %}
+            </div>
+
+            <div class="service-body">
+                <h4>{{ service.name }}</h4>
+                <p class="service-desc">{{ service.description|truncatechars:120 }}</p>
+
+                <div class="service-meta">
+                    <span class="price">₹ {{ service.price }}</span>
+                    <span class="status {{ service.status }}">
+                        {{ service.status|title }}
+                    </span>
+                </div>
+            </div>
+            <div class="service-actions">
+                <a href="{% url 'adminapp:edit_service' service.id %}"
+                   class="btn btn-view"
+                   title="Edit Service">
+                    <i class="fas fa-edit"></i>
+                </a>
+
+                <a href="{% url 'adminapp:delete_service' service.id %}"
+                   class="btn btn-view"
+                   title="Delete Service"
+                   style="background: rgba(239, 68, 68, 0.1); color: #ef4444;"
+                   onclick="return confirm('Are you sure you want to delete this service?');">
+                    <i class="fas fa-trash"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No services added yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<style>
+.dashboard-content {
+    padding: 0;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.page-header h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--dark-bg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.service-card {
+    background: var(--light-card);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.service-image {
+    height: 180px;
+    background: var(--light-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.service-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-image img {
+    transform: scale(1.05);
+}
+
+.no-image {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.service-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.service-body h4 {
+    margin: 0 0 10px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--dark-bg);
+}
+
+.service-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    flex-grow: 1;
+}
+
+.service-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+
+.price {
+    font-weight: 700;
+    color: var(--primary-color);
+    font-size: 1.125rem;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #047857;
+}
+
+.status.inactive {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+.service-actions {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.btn-view {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: var(--primary-color);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.btn-view:hover {
+    background: rgba(99, 102, 241, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-view i {
+    font-size: 0.875rem;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--light-card);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: var(--text-secondary);
+}
+
+.empty-state p {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .service-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+}
+</style>
+
+{% endblock %}

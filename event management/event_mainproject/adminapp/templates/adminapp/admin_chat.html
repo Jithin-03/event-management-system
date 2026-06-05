@@ -1,0 +1,503 @@
+{% extends 'adminapp/admin_base.html' %}
+{% load static %}
+
+{% block title %}Chat - for Booking {{ booking.pk }}{% endblock %}
+{% block page_title %}Chat with Client{% endblock %}
+
+{% block content %}
+<div class="dashboard-content-wrapper">
+    <div class="dashboard-table">
+        <div class="table-header">
+            <div class="header-left">
+                <h3><i class="fas fa-comments"></i> Chat for event Booking{{ booking.id }}</h3>
+            </div>
+            <div class="header-right">
+                <a href="{% url 'adminapp:booking_list' %}" class="btn btn-secondary-custom">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Bookings
+                </a>
+            </div>
+        </div>
+
+        <div class="chat-container-wrapper">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="chat-details">
+                        <h5 class="chat-client-name">{{ booking.user.fname }} {{ booking.user.lname }}</h5>
+                        <span class="chat-booking-id">client  {{ booking.id }}</span>
+                    </div>
+                </div>
+                <div class="chat-status">
+                    <span class="status-badge online">
+                        <i class="fas fa-circle me-1"></i> Active
+                    </span>
+                </div>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div class="chat-messages-container" id="chatMessages">
+                {% for message in messagess %}
+                    {% if message.sender.role == 'Admin' %}
+                        <!-- Admin Message (Right side) -->
+                        <div class="message-wrapper admin-message">
+                            <div class="message-bubble admin-bubble">
+                                <div class="message-header">
+                                    <strong class="message-sender">You (Admin)</strong>
+                                    <small class="message-time">
+                                        <i class="far fa-clock me-1"></i>{{ message.timestamp|date:"d M Y, H:i" }}
+                                    </small>
+                                </div>
+                                <div class="message-content">
+                                    {{ message.content }}
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Client Message (Left side) -->
+                        <div class="message-wrapper client-message">
+                            <div class="message-bubble client-bubble">
+                                <div class="message-header">
+                                    <strong class="message-sender">{{ message.sender.fname }}</strong>
+                                    <strong> client</strong>
+                                    <br>
+                                    <small class="message-time">
+                                        <i class="far fa-clock me-1"></i>{{ message.timestamp|date:"d M Y, H:i" }}
+                                    </small>
+                                </div>
+                                <div class="message-content">
+                                    {{ message.content }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="empty-chat">
+                        <i class="fas fa-comments fa-3x mb-3 text-secondary"></i>
+                        <h5 class="text-secondary mb-2">No messages yet</h5>
+                        <p class="text-muted mb-0">Start the conversation by sending a message below</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Message Input Form -->
+            <div class="chat-input-wrapper">
+                <form method="post" class="chat-form">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" 
+                               class="form-control chat-input" 
+                               name="message" 
+                               placeholder="Type your message here..." 
+                               required
+                               autocomplete="off">
+                        <button type="submit" class="btn-send">
+                            <i class="fas fa-paper-plane me-1"></i> Send
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Dashboard Content Wrapper */
+.dashboard-content-wrapper {
+    padding: 0;
+}
+
+/* Table Header */
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 28px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.header-left h3 i {
+    color: #6366f1;
+    margin-right: 8px;
+}
+
+/* Secondary Button */
+.btn-secondary-custom {
+    background: white;
+    color: #64748b;
+    padding: 8px 20px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.btn-secondary-custom:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #1e293b;
+}
+
+/* Chat Container */
+.chat-container-wrapper {
+    background: #f8fafc;
+    border-radius: 16px;
+    margin: 20px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+
+/* Chat Header */
+.chat-header {
+    background: white;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.chat-avatar {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.chat-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-client-name {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.chat-booking-id {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-badge.online {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+}
+
+.status-badge i {
+    font-size: 0.6rem;
+}
+
+/* Chat Messages Container */
+.chat-messages-container {
+    height: 400px;
+    overflow-y: auto;
+    padding: 24px;
+    background: #f8fafc;
+}
+
+/* Message Wrapper */
+.message-wrapper {
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.message-wrapper.admin-message {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.message-wrapper.client-message {
+    display: flex;
+    justify-content: flex-start;
+}
+
+/* Message Bubble */
+.message-bubble {
+    max-width: 70%;
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.admin-bubble {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.client-bubble {
+    background: white;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+}
+
+/* Message Header */
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+}
+
+.admin-bubble .message-header {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.client-bubble .message-header {
+    color: #64748b;
+}
+
+.message-sender {
+    font-weight: 600;
+}
+
+.message-time {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.message-time i {
+    font-size: 0.7rem;
+}
+
+/* Message Content */
+.message-content {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.admin-bubble .message-content {
+    color: white;
+}
+
+.client-bubble .message-content {
+    color: #1e293b;
+}
+
+/* Empty Chat State */
+.empty-chat {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+}
+
+.empty-chat i {
+    color: #94a3b8;
+}
+
+.empty-chat h5 {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.empty-chat p {
+    color: #64748b;
+}
+
+/* Chat Input */
+.chat-input-wrapper {
+    background: white;
+    padding: 20px 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.chat-form {
+    width: 100%;
+}
+
+.input-group {
+    display: flex;
+    gap: 12px;
+}
+
+.chat-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background: #f8fafc;
+}
+
+.chat-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.btn-send {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 20px;
+    }
+    
+    .chat-container-wrapper {
+        margin: 10px;
+    }
+    
+    .chat-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    
+    .message-bubble {
+        max-width: 85%;
+    }
+    
+    .input-group {
+        flex-direction: column;
+    }
+    
+    .btn-send {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .chat-messages-container {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 576px) {
+    .message-bubble {
+        max-width: 95%;
+    }
+    
+    .message-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    
+    .chat-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    
+    .chat-client-name {
+        font-size: 1rem;
+    }
+}
+
+/* Animation */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-wrapper {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Scrollbar Styling */
+.chat-messages-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-messages-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.chat-messages-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.chat-messages-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+</style>
+
+<script>
+// Auto-scroll to bottom when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const chatContainer = document.getElementById('chatMessages');
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+});
+
+// Auto-scroll to bottom after sending message (if page doesn't reload)
+// This works if you're using AJAX, but your form posts normally so page reloads anyway
+</script>
+{% endblock %}

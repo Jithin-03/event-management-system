@@ -1,0 +1,175 @@
+{% extends 'adminapp/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Modern Font Import */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+    :root {
+        --primary-color: #4f46e5; /* Modern Indigo */
+        --primary-hover: #4338ca;
+        --bg-color: #f3f4f6;
+        --card-bg: #ffffff;
+        --text-main: #1f2937;
+        --text-secondary: #6b7280;
+        --input-bg: #f9fafb;
+        --border-color: #e5e7eb;
+        --radius: 12px;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+    }
+
+    /* Card Styling */
+    .card {
+        border: none;
+        border-radius: var(--radius);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.2s ease;
+    }
+
+    /* Header Styling */
+    .card-header {
+        background: linear-gradient(135deg, var(--primary-color), #818cf8);
+        border-bottom: none;
+        padding: 1.5rem 2rem;
+    }
+
+    .card-header h4 {
+        font-weight: 600;
+        font-size: 1.25rem;
+        letter-spacing: 0.025em;
+        margin: 0;
+        color: #fff;
+    }
+
+    .card-body {
+        padding: 2rem;
+        background-color: var(--card-bg);
+    }
+
+    /* Form Control Styling */
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--input-bg);
+        color: var(--text-main);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        border-color: var(--primary-color);
+        background-color: #fff;
+    }
+
+    /* Readonly fields styling to look like distinct data blocks */
+    .form-control[readonly] {
+        background-color: #f3f4f6;
+        color: #374151;
+        cursor: default;
+        border-color: #e5e7eb;
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        padding: 0.75rem;
+        font-weight: 600;
+        border-radius: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-hover);
+        border-color: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header text-white">
+                    <!-- Font Awesome Icon added for visual cue -->
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-2 fa-lg"></i>
+                        <h4 class="mb-0">Verify Payment</h4>
+                    </div>
+                    <small class="text-white-50 mt-1 d-block opacity-75">Booking ID #{{ booking.id }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Booking Reference</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-hashtag text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" value="{{ booking.id }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Customer Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" value="{{ booking.user.username }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Advance Amount</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-wallet text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0 fw-bold text-success" value="{{ booking.advance_amount }}" readonly>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Current Status</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-info-circle text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0 text-warning" style="color: #d97706 !important;" value="{{ booking.payment_status }}" readonly>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 shadow">
+                            Confirm & Verify Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Optional: Load FontAwesome for icons if not already in base.html -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% endblock %}

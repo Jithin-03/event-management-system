@@ -1,0 +1,308 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<style>
+    .booking-section {
+        background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%);
+        padding: 100px 0;
+    }
+    .booking-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        border: 1px solid rgba(135,140,83,0.15);
+    }
+    .section-title {
+        color: #878C53;
+        letter-spacing: 3px;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    .section-heading {
+        margin-top: 10px;
+        font-size: 32px;
+        font-weight: 700;
+        color: #333;
+        position: relative;
+        padding-bottom: 15px;
+    }
+    .section-heading::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, #878C53, #a3a86b);
+        border-radius: 2px;
+    }
+    .detail-section {
+        margin-bottom: 30px;
+    }
+    .detail-section h5 {
+        color: #878C53;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(135, 140, 83, 0.2);
+    }
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 8px;
+    }
+    .detail-label {
+        font-weight: 600;
+        color: #555;
+    }
+    .detail-value {
+        font-weight: 600;
+    }
+    .badge-custom {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 13px;
+    }
+    .badge-approved {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    .badge-pending {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+    .badge-rejected {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+    .badge-paid {
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+    }
+    .badge-verified {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    .type-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .type-custom {
+        background: rgba(135, 140, 83, 0.1);
+        color: #878C53;
+    }
+    .type-direct {
+        background: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+    }
+    .booking-id {
+        font-family: monospace;
+        font-weight: 600;
+        color: #878C53;
+    }
+    .price {
+        font-weight: 700;
+        color: #878C53;
+    }
+    .date {
+        font-weight: 500;
+    }
+    .service-list {
+        margin-top: 15px;
+    }
+    .service-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        margin-bottom: 10px;
+        background: #f8f9f5;
+        border-radius: 8px;
+        border-left: 4px solid #878C53;
+    }
+    .service-name {
+        flex-grow: 1;
+        font-weight: 500;
+    }
+    .service-price {
+        color: #878C53;
+        font-weight: 700;
+        font-size: 18px;
+    }
+    .back-btn {
+        background: linear-gradient(135deg, #878C53, #a3a86b);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        display: inline-block;
+        margin-bottom: 30px;
+    }
+    .back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(135, 140, 83, 0.3);
+    }
+    .service-section {
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+    .service-section h6 {
+        color: #878C53;
+        font-weight: 600;
+        margin-bottom: 15px;
+        font-size: 18px;
+    }
+</style>
+
+<section class="booking-section">
+    <div class="container" style="max-width: 1000px;">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="booking-card">
+                    <!-- Back Button -->
+                    <a href="{% url 'clientapp:my_bookings' %}" class="back-btn">
+                        ← Back to My Bookings
+                    </a>
+
+                    <!-- ================= HEADING ================= -->
+                    <div class="text-center mb-5">
+                        <span class="section-title">Booking Details</span>
+                        <h2 class="section-heading">Booking #{{ booking.id }}</h2>
+                    </div>
+
+                    <!-- ================= BASIC INFORMATION ================= -->
+                    <div class="detail-section">
+                        <h5>Basic Information</h5>
+                        <div class="detail-item">
+                            <span class="detail-label">Booking ID:</span>
+                            <span class="detail-value booking-id">#{{ booking.id }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Event Type:</span>
+                            <span class="detail-value">
+                                {% if booking.is_custom_plan %}
+                                    <span class="type-badge type-custom">Custom</span>
+                                {% else %}
+                                    <span class="type-badge type-direct">Direct</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Event Date:</span>
+                            <span class="detail-value date">{{ booking.event_date }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Category:</span>
+                            <span class="detail-value">
+                                {% if booking.category %}
+                                    {{ booking.category.name }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Package:</span>
+                            <span class="detail-value">
+                                {% if booking.package %}
+                                    {{ booking.package.name }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- ================= FINANCIAL INFORMATION ================= -->
+                    <div class="detail-section">
+                        <h5>Financial Information</h5>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Amount:</span>
+                            <span class="detail-value price">₹{{ booking.total_amount }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Advance Amount:</span>
+                            <span class="detail-value price">₹{{ booking.advance_amount }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Status:</span>
+                            <span class="badge badge-custom badge-{{ booking.status }}">{{ booking.status|title }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Payment Status:</span>
+                            <span class="badge badge-custom badge-{{ booking.payment_status }}">{{ booking.payment_status|title }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- ================= SERVICES INFORMATION ================= -->
+                    <div class="detail-section">
+                        <h5>Services</h5>
+                        
+                        <!-- Package Services -->
+                        {% if booking.package %}
+                            <div class="service-section">
+                                <h6>Services included with package</h6>
+                                <div class="service-list">
+                                    {% for ps in package_services %}
+                                        <div class="service-item">
+                                            <span class="service-name">{{ ps.service.name }}</span>
+                                            <span class="service-price">₹{{ ps.service.price }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Selected Services -->
+                        {% if selected_services %}
+                            <div class="service-section">
+                                <h6>Total Services  including Additional Services</h6>
+                                <div class="service-list">
+                                    {% for service in selected_services %}
+                                        <div class="service-item">
+                                            <span class="service-name">{{ service.service.name }}</span>
+                                            <span class="service-price">₹{{ service.service_price }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Additional Services -->
+                        {% comment %} {% if additional_services %}
+                            <div class="service-section">
+                                <h6>Additional Services</h6>
+                                <div class="service-list">
+                                    {% for service in additional_services %}
+                                        <div class="service-item">
+                                            <span class="service-name">{{ service.service.name }}</span>
+                                            <span class="service-price">₹{{ service.service_price }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %} {% endcomment %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

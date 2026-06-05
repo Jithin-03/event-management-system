@@ -1,0 +1,605 @@
+{% extends 'adminapp/admin_base.html' %}
+
+{% block title %}Edit Package{% endblock %}
+{% block page_title %}Edit Package – Service{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h3><i class="fas fa-edit"></i> Edit Package</h3>
+            <p class="text-white-50">Update the package details below</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="custom-form">
+            {% csrf_token %}
+
+            <!-- Package Name -->
+            <div class="form-group">
+                <label for="id_name" class="form-label">
+                    <i class="fas fa-tag"></i> Package Name <span class="required">*</span>
+                </label>
+                <input type="text" 
+                       name="name" 
+                       id="id_name" 
+                       class="form-control" 
+                       value="{{ package.name }}" 
+                       placeholder="e.g., Wedding Platinum Package" 
+                       required>
+                <small class="form-text text-secondary">Give your package a unique and descriptive name</small>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="id_description" class="form-label">
+                    <i class="fas fa-align-left"></i> Description <span class="required">*</span>
+                </label>
+                <textarea name="description" 
+                          id="id_description" 
+                          class="form-control" 
+                          rows="4" 
+                          placeholder="Describe what's included in this package..." 
+                          required>{{ package.description }}</textarea>
+                <small class="form-text text-secondary">Provide a detailed description of the package</small>
+            </div>
+
+            <!-- Image -->
+            <div class="form-group">
+                <label for="id_image" class="form-label">
+                    <i class="fas fa-image"></i> Package Image
+                </label>
+                <div class="file-input-wrapper">
+                    <input type="file" 
+                           name="image" 
+                           id="id_image" 
+                           class="file-input" 
+                           accept="image/*">
+                    <div class="file-input-preview">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Choose a new image or drag it here</span>
+                        <small class="text-secondary">Leave empty to keep current image</small>
+                    </div>
+                </div>
+                {% if package.image %}
+                    <div class="current-image mt-3">
+                        <label class="form-label small text-secondary">Current Image:</label>
+                        <div class="image-preview">
+                            <img src="{{ package.image.url }}" alt="{{ package.name }}" class="preview-img">
+                            <div class="image-info">
+                                <span class="image-name">{{ package.image.name|slice:"15:" }}</span>
+                                <span class="image-size">Click browse to change</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Price -->
+            <div class="form-group">
+                <label for="id_price" class="form-label">
+                    <i class="fas fa-rupee-sign"></i> Price <span class="required">*</span>
+                </label>
+                <div class="price-input-wrapper">
+                    <span class="currency-symbol">₹</span>
+                    <input type="number" 
+                           name="price" 
+                           id="id_price" 
+                           class="form-control price-input" 
+                           step="0.01" 
+                           value="{{ package.price }}" 
+                           placeholder="0.00" 
+                           required>
+                </div>
+                <small class="form-text text-secondary">Update the price for this package</small>
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+                <label for="id_status" class="form-label">
+                    <i class="fas fa-toggle-on"></i> Status <span class="required">*</span>
+                </label>
+                <select name="status" id="id_status" class="form-control" required>
+                    <option value="active" {% if package.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if package.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+                <small class="form-text text-secondary">Active packages are visible to customers</small>
+            </div>
+
+            <!-- Select Services (Multiple) -->
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-concierge-bell"></i> Select Services <span class="required">*</span>
+                </label>
+                <div class="services-grid">
+                    {% for s in services %}
+                        <div class="service-check-item {% if s.id in selected_services %}selected{% endif %}">
+                            <input class="service-check-input" 
+                                   type="checkbox" 
+                                   name="services" 
+                                   id="service_{{ s.id }}" 
+                                   value="{{ s.id }}"
+                                   {% if s.id in selected_services %}checked{% endif %}>
+                            <label class="service-check-label" for="service_{{ s.id }}">
+                                <span class="service-name">{{ s.name }}</span>
+                                {% if s.price %}
+                                    <span class="service-price">₹{{ s.price }}</span>
+                                {% endif %}
+                            </label>
+                        </div>
+                    {% empty %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            No services available. 
+                            <a href="{% url 'adminapp:service_add' %}" class="alert-link">Create a service first</a>.
+                        </div>
+                    {% endfor %}
+                </div>
+                <small class="form-text text-secondary">Select one or more services to include in this package</small>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-update">
+                    <i class="fas fa-save"></i> Update Package
+                </button>
+                <a href="{% url 'adminapp:package_service_list' %}" class="btn btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Form Container */
+.form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.form-header {
+    padding: 30px 32px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+}
+
+.form-header h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95rem;
+}
+
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Form Body */
+.custom-form {
+    padding: 32px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.form-label i {
+    color: #6366f1;
+    font-size: 1rem;
+}
+
+.required {
+    color: #ef4444;
+    margin-left: 4px;
+}
+
+/* Form Controls */
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #6366f1;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Price Input */
+.price-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.currency-symbol {
+    position: absolute;
+    left: 16px;
+    font-weight: 600;
+    color: #64748b;
+    z-index: 1;
+}
+
+.price-input {
+    padding-left: 40px;
+}
+
+/* File Input */
+.file-input-wrapper {
+    position: relative;
+}
+
+.file-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.file-input-preview {
+    border: 2px dashed #e2e8f0;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+}
+
+.file-input-wrapper:hover .file-input-preview {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.02);
+}
+
+.file-input-preview i {
+    font-size: 2rem;
+    color: #6366f1;
+    margin-bottom: 10px;
+}
+
+.file-input-preview span {
+    display: block;
+    font-weight: 500;
+    color: #1e293b;
+    margin-bottom: 5px;
+}
+
+/* Current Image Preview */
+.current-image {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+}
+
+.image-preview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.preview-img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.image-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.image-name {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.9rem;
+}
+
+.image-size {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* Services Grid */
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.service-check-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.service-check-item:hover {
+    border-color: #6366f1;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1);
+}
+
+.service-check-item.selected {
+    background: rgba(99, 102, 241, 0.05);
+    border-color: #6366f1;
+}
+
+.service-check-input {
+    width: 18px;
+    height: 18px;
+    margin-right: 12px;
+    accent-color: #6366f1;
+    cursor: pointer;
+}
+
+.service-check-label {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.service-name {
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.service-price {
+    color: #059669;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
+/* Alert Styles */
+.alert {
+    padding: 16px;
+    border-radius: 12px;
+    margin: 0;
+}
+
+.alert-info {
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    color: #1e40af;
+}
+
+.alert-info i {
+    margin-right: 8px;
+}
+
+.alert-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.alert-link:hover {
+    text-decoration: underline;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-update {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-update:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    color: white;
+}
+
+.btn-cancel {
+    background: white;
+    color: #64748b;
+    padding: 12px 28px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-cancel:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #1e293b;
+    transform: translateY(-2px);
+}
+
+/* Help Text */
+.form-text {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-container {
+        padding: 10px;
+    }
+    
+    .form-header {
+        padding: 20px;
+    }
+    
+    .custom-form {
+        padding: 20px;
+    }
+    
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-update,
+    .btn-cancel {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-header h3 {
+        font-size: 1.25rem;
+    }
+    
+    .service-check-item {
+        padding: 6px 10px;
+    }
+    
+    .service-price {
+        font-size: 0.8rem;
+    }
+    
+    .image-preview {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .preview-img {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-card {
+    animation: fadeIn 0.5s ease-out;
+}
+</style>
+
+<script>
+// File input preview enhancement
+document.getElementById('id_image').addEventListener('change', function(e) {
+    const preview = document.querySelector('.file-input-preview');
+    const fileName = e.target.files[0]?.name;
+    
+    if (fileName) {
+        preview.innerHTML = `
+            <i class="fas fa-check-circle" style="color: #10b981;"></i>
+            <span style="color: #10b981;">New file selected: ${fileName}</span>
+            <small class="text-secondary">Click or drag to change</small>
+        `;
+    } else {
+        preview.innerHTML = `
+            <i class="fas fa-cloud-upload-alt"></i>
+            <span>Choose a new image or drag it here</span>
+            <small class="text-secondary">Leave empty to keep current image</small>
+        `;
+    }
+});
+
+// Add selected class to checked items
+document.querySelectorAll('.service-check-input').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const parent = this.closest('.service-check-item');
+        if (this.checked) {
+            parent.classList.add('selected');
+        } else {
+            parent.classList.remove('selected');
+        }
+    });
+});
+</script>
+{% endblock %}

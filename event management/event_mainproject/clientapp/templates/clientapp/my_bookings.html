@@ -1,0 +1,462 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<style>
+    .booking-section {
+        background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%);
+        padding: 100px 0;
+    }
+    .booking-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        border: 1px solid rgba(135,140,83,0.15);
+    }
+    .section-title {
+        color: #878C53;
+        letter-spacing: 3px;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    .section-heading {
+        margin-top: 10px;
+        font-size: 32px;
+        font-weight: 700;
+        color: #333;
+        position: relative;
+        padding-bottom: 15px;
+    }
+    .section-heading::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, #878C53, #a3a86b);
+        border-radius: 2px;
+    }
+    .table-container {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin: 30px 0;
+    }
+    .table {
+        margin-bottom: 0;
+    }
+    .table thead th {
+        background: rgba(135, 140, 83, 0.1);
+        color: #878C53;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 14px;
+        letter-spacing: 1px;
+        padding: 18px 15px;
+        border: none;
+    }
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+    .table tbody tr:hover {
+        background-color: rgba(135, 140, 83, 0.05);
+    }
+    .table tbody td {
+        padding: 18px 15px;
+        vertical-align: middle;
+        border-color: #f0f0f0;
+    }
+    .badge-custom {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 13px;
+    }
+    .badge-approved {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    .badge-pending {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+    .badge-rejected {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+    .badge-paid {
+        background-color: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+    }
+    .badge-verified {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+    .btn-custom {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .btn-pay {
+        background: linear-gradient(135deg, #878C53, #a3a86b);
+        border: none;
+        color: white;
+    }
+    .btn-pay:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(135, 140, 83, 0.3);
+    }
+    .btn-chat {
+        background: linear-gradient(135deg, #28a745, #5cb85c);
+        border: none;
+        color: white;
+    }
+    .btn-chat:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+    .btn-details {
+        background: linear-gradient(135deg, #17a2b8, #20c997);
+        border: none;
+        color: white;
+    }
+    .btn-details:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3);
+    }
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 12px;
+        border: 1px dashed rgba(135, 140, 83, 0.2);
+    }
+    .empty-state h3 {
+        color: #878C53;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    .empty-state p {
+        color: #666;
+        margin-bottom: 25px;
+    }
+    .type-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .type-custom {
+        background: rgba(135, 140, 83, 0.1);
+        color: #878C53;
+    }
+    .type-direct {
+        background: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+    }
+    .booking-id {
+        font-family: monospace;
+        font-weight: 600;
+        color: #878C53;
+    }
+    .price {
+        font-weight: 700;
+        color: #878C53;
+    }
+    .date {
+        font-weight: 500;
+    }
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+    }
+    .modal-header {
+        background: rgba(135, 140, 83, 0.05);
+        border-bottom: 1px solid rgba(135, 140, 83, 0.2);
+        border-radius: 12px 12px 0 0;
+    }
+    .modal-body {
+        padding: 30px;
+    }
+    .detail-section {
+        margin-bottom: 25px;
+    }
+    .detail-section h5 {
+        color: #878C53;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(135, 140, 83, 0.2);
+    }
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .detail-label {
+        font-weight: 500;
+        color: #555;
+    }
+    .detail-value {
+        font-weight: 600;
+    }
+    .service-list {
+        margin-top: 10px;
+    }
+    .service-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(135, 140, 83, 0.1);
+    }
+    .service-item:last-child {
+        border-bottom: none;
+    }
+    .service-name {
+        flex-grow: 1;
+    }
+    .service-price {
+        color: #878C53;
+        font-weight: 600;
+    }
+</style>
+
+<section class="booking-section">
+    <div class="container" style="max-width: 1660px;">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="booking-card">
+                    <!-- ================= HEADING ================= -->
+                    <div class="text-center mb-5">
+                        <span class="section-title">My Bookings</span>
+                        <h2 class="section-heading">Your Event Bookings</h2>
+                    </div>
+
+                    <!-- ================= BOOKINGS TABLE ================= -->
+                    {% if bookings %}
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>Event Type</th>
+                                        <th>Event Date</th>
+                                        <th>Category</th>
+                                        <th>Package</th>
+                                        <th>Total Amount</th>
+                                        <th>Advance Amount</th>
+                                        <th>Status</th>
+                                        <th>Payment Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in bookings %}
+                                    <tr>
+                                        <td><span class="booking-id">#{{ booking.id }}</span></td>
+                                        <td>
+                                            {% if booking.is_custom_plan %}
+                                                <span class="type-badge type-custom">Custom</span>
+                                            {% else %}
+                                                <span class="type-badge type-direct">Direct</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="date">{{ booking.event_date }}</span></td>
+                                        <td>
+                                            {% if booking.category %}
+                                                {{ booking.category.name }}
+                                            {% else %}
+                                                <span class="text-muted">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if booking.package %}
+                                                {{ booking.package.name }}
+                                            {% else %}
+                                                <span class="text-muted">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="price">₹{{ booking.total_amount }}</span></td>
+                                        <td><span class="price">₹{{ booking.advance_amount }}</span></td>
+                                        <td>
+                                            <span class="badge badge-custom badge-{{ booking.status }}">
+                                                {{ booking.status|title }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-custom badge-{{ booking.payment_status }}">
+                                                {{ booking.payment_status|title }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if booking.status == 'approved' and booking.payment_status == 'pending' %}
+                                                <a href="{% url 'clientapp:pay_advance' booking.id %}" class="btn btn-sm btn-custom btn-pay mr-1">Pay Advance</a>
+                                            {% endif %}
+                                            {% if booking.payment_status == 'verified' %}
+                                                <a href="{% url 'clientapp:chat' booking.id %}" class="btn btn-sm btn-custom btn-chat mr-1">Chat</a>
+                                            {% endif %}
+                                            <!-- Change this button from modal to link -->
+<a href="{% url 'clientapp:booking_details' booking.id %}" class="btn btn-sm btn-custom btn-details">View Details</a>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Modal for Booking Details -->
+                                    <div class="modal fade" id="bookingDetailsModal{{ booking.id }}" tabindex="-1" role="dialog" aria-labelledby="bookingDetailsModalLabel{{ booking.id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="bookingDetailsModalLabel{{ booking.id }}">Booking Details #{{ booking.id }}</h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <!-- Basic Information -->
+                                                    <div class="detail-section">
+                                                        <h5>Basic Information</h5>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Booking ID:</span>
+                                                            <span class="detail-value">#{{ booking.id }}</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Event Type:</span>
+                                                            <span class="detail-value">
+                                                                {% if booking.is_custom_plan %}
+                                                                    <span class="type-badge type-custom">Custom</span>
+                                                                {% else %}
+                                                                    <span class="type-badge type-direct">Direct</span>
+                                                                {% endif %}
+                                                            </span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Event Date:</span>
+                                                            <span class="detail-value">{{ booking.event_date }}</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Category:</span>
+                                                            <span class="detail-value">
+                                                                {% if booking.category %}
+                                                                    {{ booking.category.name }}
+                                                                {% else %}
+                                                                    N/A
+                                                                {% endif %}
+                                                            </span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Package:</span>
+                                                            <span class="detail-value">
+                                                                {% if booking.package %}
+                                                                    {{ booking.package.name }}
+                                                                {% else %}
+                                                                    N/A
+                                                                {% endif %}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Financial Information -->
+                                                    <div class="detail-section">
+                                                        <h5>Financial Information</h5>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Total Amount:</span>
+                                                            <span class="detail-value">₹{{ booking.total_amount }}</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Advance Amount:</span>
+                                                            <span class="detail-value">₹{{ booking.advance_amount }}</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Status:</span>
+                                                            <span class="badge badge-custom badge-{{ booking.status }}">{{ booking.status|title }}</span>
+                                                        </div>
+                                                        <div class="detail-item">
+                                                            <span class="detail-label">Payment Status:</span>
+                                                            <span class="badge badge-custom badge-{{ booking.payment_status }}">{{ booking.payment_status|title }}</span>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <!-- Services Information -->
+                                                    <div class="detail-section">
+                                                        <h5>Services</h5>
+                                                        {% if booking.package %}
+                                                            <div class="mb-3">
+                                                                <h6>Package Services</h6>
+                                                                <div class="service-list">
+                                                                    {% for ps in booking.tbl_package_service_set.all %}
+                                                                        <div class="service-item">
+                                                                            <span class="service-name">{{ ps.service.name }}</span>
+                                                                            <span class="service-price">₹{{ ps.service.price }}</span>
+                                                                        </div>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                        
+                                                        {% if booking.tbl_booking_selected_coustomization_set.all %}
+                                                            <div class="mb-3">
+                                                                <h6>Selected Services</h6>
+                                                                <div class="service-list">
+                                                                    {% for service in booking.tbl_booking_selected_coustomization_set.all %}
+                                                                        <div class="service-item">
+                                                                            <span class="service-name">{{ service.service.name }}</span>
+                                                                            <span class="service-price">₹{{ service.service_price }}</span>
+                                                                        </div>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                        
+                                                        {% if booking.package and booking.tbl_booking_selected_coustomization_set.all %}
+                                                            <div>
+                                                                <h6>Additional Services</h6>
+                                                                <div class="service-list">
+                                                                    {% for service in booking.tbl_booking_selected_coustomization_set.all %}
+                                                                        {% with package_services=booking.tbl_package_service_set.all %}
+                                                                            {% for ps in package_services %}
+                                                                                {% if ps.service.id != service.service.id %}
+                                                                                    <div class="service-item">
+                                                                                        <span class="service-name">{{ service.service.name }}</span>
+                                                                                        <span class="service-price">₹{{ service.service_price }}</span>
+                                                                                    </div>
+                                                                                {% endif %}
+                                                                            {% endfor %}
+                                                                        {% endwith %}
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <h3>No Bookings Found</h3>
+                            <p>You haven't made any bookings yet. Browse our packages and services to get started.</p>
+                            <a href="{% url 'clientapp:category_list' %}" class="btn btn-custom btn-pay">Browse Packages</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

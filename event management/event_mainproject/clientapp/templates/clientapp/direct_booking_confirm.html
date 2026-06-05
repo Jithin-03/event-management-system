@@ -1,0 +1,282 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<style>
+    .booking-section {
+        background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%);
+        padding: 100px 0;
+    }
+    .booking-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+        border: 1px solid rgba(135,140,83,0.15);
+    }
+    .package-info {
+        background: rgba(135, 140, 83, 0.1);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border-left: 4px solid #878C53;
+        text-align: center;
+    }
+    .package-info h4 {
+        margin: 0;
+        font-size: 22px;
+        color: #878C53;
+    }
+    .section-title {
+        color: #878C53;
+        letter-spacing: 3px;
+        font-size: 14px;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+    .section-heading {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 30px;
+        color: #333;
+        position: relative;
+        padding-bottom: 15px;
+    }
+    .section-heading::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(90deg, #878C53, #a3a86b);
+        border-radius: 2px;
+    }
+    .form-label {
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #555;
+    }
+    .date-input {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        font-size: 16px;
+    }
+    .package-details {
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 12px;
+        padding: 25px;
+        margin: 30px 0;
+        text-align: center;
+        border: 1px solid rgba(135, 140, 83, 0.2);
+    }
+    .package-details h4 {
+        font-size: 26px;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    .package-details p {
+        color: #666;
+        font-size: 16px;
+        margin: 0;
+    }
+    .package-summary {
+        background: #f8f9f5;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px dashed #878C53;
+        margin: 30px 0;
+        text-align: center;
+    }
+    .package-summary h5 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #666;
+        font-weight: 600;
+    }
+    .price-highlight {
+        color: #878C53;
+        font-weight: 700;
+        font-size: 32px;
+        margin: 0;
+    }
+    .submit-btn {
+        background: linear-gradient(135deg, #878C53, #a3a86b);
+        color: #fff;
+        border: none;
+        padding: 16px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 18px;
+        box-shadow: 0 4px 15px rgba(135, 140, 83, 0.3);
+        display: inline-block;
+    }
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(135, 140, 83, 0.4);
+    }
+    .terms-section {
+        background: rgba(135, 140, 83, 0.05);
+        border-radius: 12px;
+        padding: 25px;
+        margin: 30px 0;
+        border: 1px solid rgba(135, 140, 83, 0.2);
+    }
+    .terms-title {
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #878C53;
+        font-size: 20px;
+    }
+    .terms-content {
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .terms-content ul {
+        padding-left: 20px;
+        margin: 15px 0;
+    }
+    .terms-content li {
+        margin-bottom: 10px;
+    }
+    .terms-checkbox {
+        margin-right: 10px;
+        transform: scale(1.2);
+    }
+    .terms-note {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: rgba(255, 193, 7, 0.1);
+        border-left: 4px solid #ffc107;
+        border-radius: 4px;
+    }
+    .terms-note-title {
+        font-weight: 600;
+        color: #856404;
+        margin-bottom: 8px;
+        font-size: 16px;
+    }
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+</style>
+
+<section class="booking-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="booking-card">
+                    <!-- ================= PACKAGE INFO ================= -->
+                    <div class="package-info">
+                        <h4>Confirm Package Booking</h4>
+                    </div>
+
+                    <!-- ================= HEADING ================= -->
+                    <div class="text-center">
+                        <span class="section-title">Direct Package Booking</span>
+                        <h2 class="section-heading">Confirm Your Booking</h2>
+                    </div>
+
+                    <!-- ================= FORM ================= -->
+                    <div class="form-container">
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <!-- ✅ IMPORTANT : SEND CATEGORY -->
+                            <input type="hidden" name="category" value="{{ category.category_id }}">
+
+                            <!-- ✅ IMPORTANT : SEND PACKAGE -->
+                            <input type="hidden" name="package" value="{{ package.package_id }}">
+
+                            <!-- ================= PACKAGE DETAILS ================= -->
+                            <div class="package-details">
+                                <h4>{{ package.name }}</h4>
+                                <p>You are booking this package without customization.</p>
+                            </div>
+
+                            <!-- ================= EVENT DATE ================= -->
+                            <div class="mb-5">
+                                <label class="form-label">Event Date</label>
+                                <input type="date" 
+                                       name="event_date" 
+                                       required 
+                                       class="date-input"
+                                       min="">
+                            </div>
+
+                            <!-- ================= PRICE SUMMARY ================= -->
+                            <div class="package-summary">
+                                <h5>Total Amount</h5>
+                                <p class="price-highlight">₹ {{ package.price }}</p>
+                            </div>
+
+                            <!-- ================= TERMS AND CONDITIONS ================= -->
+                            <div class="terms-section">
+                                <h5 class="terms-title">Terms and Conditions</h5>
+                                <div class="terms-content">
+                                    <p>By proceeding with this booking, you agree to the following terms:</p>
+                                    <ul>
+                                        <li>All bookings require admin approval before confirmation</li>
+                                        <li>A 10% advance payment is required within 48 hours of approval</li>
+                                        <li>full amount is discussed and paid directly with the event manager on site</li>
+                                        <li>package price is only for reference, final price may vary based on your specific requirements and will be communicated after approval based on your needs</li>
+                                        <li>Read service details carefully before selecting</li>
+                                    </ul>
+                                    
+                                    <div class="terms-note">
+                                        <div class="terms-note-title">Important Notice:</div>
+                                        <p>After booking submission, our team will review your request. Once approved, you'll receive a request  with payment instructions for the advance amount. Please note that your booking is not confirmed until the advance payment is received.</p>
+                                    </div>
+                                    
+                                    <div class="mt-4">
+                                        <input type="checkbox" 
+                                               name="terms" 
+                                               id="terms" 
+                                               class="terms-checkbox" 
+                                               required>
+                                        <label for="terms">I have read and agree to all terms and conditions</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ================= SUBMIT ================= -->
+                            <div class="text-center mt-5">
+                                <button type="submit" class="submit-btn">
+                                    Confirm Booking
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Set minimum date to 7 days from today
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.querySelector('input[name="event_date"]');
+        const today = new Date();
+        const minDate = new Date();
+        minDate.setDate(today.getDate() + 7);
+        
+        // Format date as YYYY-MM-DD
+        const formattedDate = minDate.toISOString().split('T')[0];
+        dateInput.min = formattedDate;
+        
+        // Set placeholder text
+        dateInput.placeholder = `Select date (minimum ${formattedDate})`;
+    });
+</script>
+
+{% endblock %}

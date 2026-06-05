@@ -1,0 +1,345 @@
+{% extends 'adminapp/admin_base.html' %}
+
+{% block title %}Package Services{% endblock %}
+{% block page_title %}Package – Service Mapping{% endblock %}
+
+{% block content %}
+<div class="dashboard-content-wrapper">
+    <div class="dashboard-table">
+        <div class="table-header">
+            <div class="header-left">
+                <h3><i class="fas fa-box-open"></i> Package Service Mapping</h3>
+            </div>
+            <a href="{% url 'adminapp:package_service_add' %}" class="btn btn-primary-custom">
+                <i class="fas fa-plus-circle"></i> Add Package Service
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Package</th>
+                        <th>Service</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+               <tbody>
+{% regroup data by package as package_list %}
+
+{% for pkg in package_list %}
+<tr class="package-row">
+    <td class="text-dark fw-bold">{{ forloop.counter }}</td>
+
+    <!-- Package Name -->
+    <td>
+        <span class="package-name">{{ pkg.grouper.name }}</span>
+    </td>
+
+    <!-- Services List -->
+    <td>
+        <ul class="service-list">
+            {% for item in pkg.list %}
+                <li>
+                    <span class="service-name">{{ item.service.name }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </td>
+
+    <!-- Actions -->
+    <td>
+        <div class="action-buttons">
+            <a href="{% url 'adminapp:package_service_edit' pkg.grouper.pk %}" 
+               class="btn-edit" title="Edit">
+                <i class="fas fa-edit"></i>
+            </a>
+
+            <a href="{% url 'adminapp:package_service_delete' pkg.grouper.pk %}" 
+               class="btn-delete"
+               title="Delete"
+               onclick="return confirm('Are you sure you want to delete this package?')">
+                <i class="fas fa-trash"></i>
+            </a>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="4" class="text-center py-5">
+        <i class="fas fa-box-open fa-3x mb-3 text-secondary"></i>
+        <p class="text-secondary mb-0">No package service mappings found</p>
+        <a href="{% url 'adminapp:package_service_add' %}" class="btn btn-primary-custom mt-3">
+            <i class="fas fa-plus-circle"></i> Add Your First Package
+        </a>
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Custom styles for package service mapping */
+.dashboard-content-wrapper {
+    padding: 0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h3 {
+    color: #0f172a !important;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* Package and service name styling */
+.package-name, .service-name {
+    color: #1e293b !important;
+    font-weight: 500;
+    display: inline-block;
+    padding: 4px 0;
+}
+
+.package-name {
+    position: relative;
+}
+
+.package-name::before {
+    content: '📦';
+    margin-right: 8px;
+    opacity: 0.7;
+}
+
+.service-name::before {
+    content: '🔧';
+    margin-right: 8px;
+    opacity: 0.7;
+}
+
+/* Action buttons */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-edit, .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-edit {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: #6366f1 !important;
+}
+
+.btn-edit:hover {
+    background: rgba(99, 102, 241, 0.2);
+    transform: translateY(-2px);
+    color: #4f46e5 !important;
+}
+
+.btn-delete {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #ef4444 !important;
+}
+
+.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    transform: translateY(-2px);
+    color: #dc2626 !important;
+}
+
+/* Primary button styling */
+.btn-primary-custom {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white !important;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    color: white !important;
+}
+
+/* Table header styling */
+.table th {
+    background: #f8fafc;
+    color: #0f172a !important;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 16px 20px;
+}
+
+/* Table cell styling */
+.table td {
+    padding: 16px 20px;
+    vertical-align: middle;
+    color: #334155 !important;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Row hover effect */
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Empty state styling */
+.text-secondary {
+    color: #64748b !important;
+}
+
+.py-5 {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .table th, .table td {
+        padding: 12px 16px;
+    }
+    
+    .btn-edit, .btn-delete {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .btn-primary-custom {
+        padding: 8px 16px;
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .btn-primary-custom {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .table td, .table th {
+        padding: 10px 12px;
+        font-size: 0.875rem;
+    }
+    
+    .package-name::before, .service-name::before {
+        margin-right: 4px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .service-list{
+    margin:0;
+    padding-left:18px;
+}
+
+.service-list li{
+    list-style: none;
+    padding:4px 0;
+    color:#334155;
+}
+
+.service-list li::before{
+    content:"";
+    margin-right:6px;
+    opacity:0.7;
+}
+/* Override any Bootstrap table styles */
+.table-bordered {
+    border: 1px solid #e2e8f0;
+}
+
+.table-bordered th,
+.table-bordered td {
+    border: 1px solid #e2e8f0;
+}
+
+/* Ensure text is readable in all conditions */
+.table td .package-name,
+.table td .service-name {
+    color: #1e293b !important;
+}
+
+/* Add subtle animation for better UX */
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.action-buttons a {
+    transition: all 0.2s ease;
+}
+
+/* Improve empty state button */
+.text-center .btn-primary-custom {
+    display: inline-flex;
+    width: auto;
+    margin-top: 1rem;
+}
+
+/* Ensure icons are properly aligned */
+.fa-edit, .fa-trash {
+    font-size: 1rem;
+}
+
+/* Add a subtle border radius to table */
+.dashboard-table {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* Improve table header appearance */
+.table thead th {
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+/* Add index column styling */
+.table td:first-child {
+    font-weight: 600;
+    color: #0f172a !important;
+}
+
+/* Style for package and service names on hover */
+.package-name:hover, .service-name:hover {
+    color: #6366f1 !important;
+    cursor: default;
+}
+</style>
+{% endblock %}

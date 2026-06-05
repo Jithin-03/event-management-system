@@ -1,0 +1,373 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+
+<!-- Page Header Section Start -->
+<section class="page-header" style="background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%); padding: 120px 0 80px;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <span class="subtitle text-uppercase mb-3 d-inline-block" style="color: #878C53; letter-spacing: 3px; font-size: 14px; font-weight: 500;">Exclusive Offers</span>
+        <h1 class="mb-4" style="font-size: 48px; font-weight: 600; color: #1a1a1a; line-height: 1.2;">Our Packages</h1>
+        <p class="mb-0" style="color: #666; font-size: 18px; max-width: 600px; margin: 0 auto;">Choose from our curated packages designed to provide the best value for your dream event.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Page Header Section End -->
+
+<!-- Packages Section Start -->
+<section class="packages-section py-5" style="background: #fafafa;">
+  <div class="container">
+
+    <!-- Decorative Element -->
+    <div class="text-center mb-5">
+      <div class="d-inline-flex align-items-center gap-2">
+        <span style="width: 50px; height: 2px; background: linear-gradient(90deg, transparent, #878C53);"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#878C53"/>
+        </svg>
+        <span style="width: 50px; height: 2px; background: linear-gradient(90deg, #878C53, transparent);"></span>
+      </div>
+    </div>
+
+    <!-- Packages Grid -->
+    <div class="row g-4">
+      {% for data in package_data %}
+      <div class="col-lg-4 col-md-6">
+        <div class="package-card h-100 d-flex flex-column" style="background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.08); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(135, 140, 83, 0.1);">
+          
+          <!-- Image Container -->
+          <div class="package-image position-relative" style="height: 240px; overflow: hidden;">
+            <img src="{{ data.package.image.url }}" alt="{{ data.package.name }}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.6s ease;">
+            
+            <!-- Overlay -->
+            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.7) 100%); pointer-events: none;"></div>
+
+            <!-- Price Badge -->
+            <div class="position-absolute bottom-0 start-0 p-4 w-100 d-flex justify-content-between align-items-end">
+              <h4 class="text-white mb-0" style="font-weight: 600; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">{{ data.package.name }}</h4>
+              <div class="price-badge" style="background: #fff; padding: 8px 16px; border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <span style="color: #878C53; font-weight: 700; font-size: 18px;">₹ {{ data.package.price }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="package-content p-4 d-flex flex-column flex-grow-1">
+            
+            <!-- Description -->
+            <p class="mb-4" style="color: #666; font-size: 15px; line-height: 1.6;">{{ data.package.description }}</p>
+
+            <!-- Divider -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <span style="flex-grow: 1; height: 1px; background: rgba(0,0,0,0.08);"></span>
+              <span style="color: #999; font-size: 12px; font-weight: 500; letter-spacing: 1px;">INCLUDED SERVICES</span>
+              <span style="flex-grow: 1; height: 1px; background: rgba(0,0,0,0.08);"></span>
+            </div>
+
+            <!-- Services List Preview -->
+            <div class="services-preview mb-4">
+              <ul class="list-unstyled mb-0">
+                {% for service in data.services|slice:":3" %}
+                <li class="d-flex align-items-center gap-2 mb-2">
+                  <span class="service-icon d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background: rgba(135, 140, 83, 0.1); border-radius: 50%;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="#878C53">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                  </span>
+                  <span style="color: #444; font-size: 14px;">{{ service.service.name }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+              {% if data.services|length > 1 %}
+              <div class="text-center mt-3">
+                <button type="button" class="more-details-btn" data-bs-toggle="modal" data-bs-target="#packageModal{{ data.package.package_id }}">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#878C53" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="16" x2="12" y2="12"/>
+                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                  </svg>
+                  View Details
+                </button>
+              </div>
+              {% endif %}
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mt-auto justify-content-center">
+                <!-- ✅ DIRECT BOOK -->
+                <div class="action-button-container">
+                    <a href="{% url 'clientapp:direct_book' %}?category={{ category.category_id }}&package={{ data.package.package_id }}" 
+                       class="action-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        <span>Book Now</span>
+                    </a>
+                </div>
+
+                <!-- ✅ CUSTOM BOOK -->
+                <div class="action-button-container">
+                    <a href="{% url 'clientapp:book_event' %}?category={{ category.category_id }}&package={{ data.package.package_id }}" 
+                       class="action-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                        <span>Customize</span>
+                    </a>
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <!-- Empty State -->
+      <div class="col-12">
+        <div class="text-center py-5" style="background: #fff; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.05);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="1.5" class="mb-4">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <h4 style="color: #999; margin-bottom: 10px;">No Packages Available</h4>
+          <p class="mb-0" style="color: #bbb;">Please check back later for exciting offers!</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Package Details Modals -->
+    {% for data in package_data %}
+    <div class="modal fade" id="packageModal{{ data.package.package_id }}" tabindex="-1" aria-labelledby="packageModalLabel{{ data.package.package_id }}" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+          <div class="modal-header" style="background: linear-gradient(135deg, #f8f9f5 0%, #e8ebe3 100%); border-bottom: 1px solid rgba(135, 140, 83, 0.1);">
+            <h5 class="modal-title" id="packageModalLabel{{ data.package.package_id }}" style="font-weight: 600; color: #1a1a1a;">{{ data.package.name }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="row">
+              <div class="col-md-4 mb-4">
+                <img src="{{ data.package.image.url }}" alt="{{ data.package.name }}" class="w-100 rounded" style="object-fit: cover; height: 200px;">
+              </div>
+              <div class="col-md-8">
+                <h6 class="mb-3" style="color: #878C53; font-weight: 600;">Package Details</h6>
+                <p style="color: #666; margin-bottom: 1.5rem;">{{ data.package.description }}</p>
+                
+                <h6 class="mb-3" style="color: #878C53; font-weight: 600;">Services Included ({{ data.services|length }})</h6>
+                <div class="row g-2">
+                  {% for service in data.services %}
+                  <div class="col-6">
+                    <div class="d-flex align-items-center gap-2 p-2" style="background: rgba(135, 140, 83, 0.05); border-radius: 8px;">
+                      <span class="d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background: rgba(135, 140, 83, 0.1); border-radius: 50%;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="#878C53">
+                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                      </span>
+                      <div>
+                        <span style="font-size: 14px; font-weight: 500;">{{ service.service.name }}</span>
+                        <div style="font-size: 12px; color: #878C53;">+ ₹{{ service.service.price }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            
+            <!-- Service Details Section -->
+            <div class="mt-5">
+              <h6 class="mb-3" style="color: #878C53; font-weight: 600;">Service Details</h6>
+              <div class="accordion accordion-flush" id="serviceAccordion{{ data.package.package_id }}">
+                {% for service in data.services %}
+                <div class="accordion-item mb-2" style="border-radius: 8px; overflow: hidden; border: 1px solid rgba(135, 140, 83, 0.1);">
+                  <h2 class="accordion-header" id="heading{{ service.service.id }}">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ service.service.id }}" aria-expanded="false" aria-controls="collapse{{ service.service.id }}" style="background: rgba(135, 140, 83, 0.05); font-weight: 500;">
+                      <div class="d-flex align-items-center justify-content-between w-100">
+                        <span>{{ service.service.name }}</span>
+                        <span style="color: #878C53;">₹{{ service.service.price }}</span>
+                      </div>
+                    </button>
+                  </h2>
+                  <div id="collapse{{ service.service.id }}" class="accordion-collapse collapse" aria-labelledby="heading{{ service.service.id }}" style="background: #fff;">
+                    <div class="accordion-body p-3" style="color: #666; font-size: 15px; line-height: 1.6;">
+                      {{ service.service.description }}
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="background: #fafafa; border-top: 1px solid rgba(135, 140, 83, 0.1);">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <a href="{% url 'clientapp:direct_book' %}?category={{ category.category_id }}&package={{ data.package.package_id }}" class="btn btn-primary">Book This Package</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+</section>
+<!-- Packages Section End -->
+
+<!-- Custom Styles -->
+<style>
+  /* Curved Button Styles */
+  .action-button-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 50px;
+    background: rgba(135, 140, 83, 0.1);
+    border-radius: 30px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    position: relative;
+    z-index: 2;
+    padding: 0 15px;
+  }
+
+  .action-button:hover {
+    background: #878C53;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(135, 140, 83, 0.3);
+  }
+
+  .action-button svg {
+    width: 20px;
+    height: 20px;
+    stroke: #878C53;
+    transition: all 0.3s ease;
+    z-index: 2;
+    margin-right: 8px;
+  }
+
+  .action-button:hover svg {
+    stroke: #fff;
+  }
+
+  .action-button span {
+    color: #878C53;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .action-button:hover span {
+    color: #fff;
+  }
+
+  /* More Details Button Styles */
+  .more-details-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    background: rgba(135, 140, 83, 0.1);
+    border: 1px solid rgba(135, 140, 83, 0.3);
+    border-radius: 30px;
+    color: #878C53;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .more-details-btn:hover {
+    background: #878C53;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(135, 140, 83, 0.2);
+  }
+
+  .more-details-btn svg {
+    margin-right: 6px;
+  }
+
+  /* Card Hover Effects */
+  .package-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 60px rgba(135, 140, 83, 0.15);
+    border-color: rgba(135, 140, 83, 0.3);
+  }
+
+  .package-card:hover .package-image img {
+    transform: scale(1.1);
+  }
+
+  /* Button Hover */
+  .package-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(135, 140, 83, 0.4);
+  }
+
+  .package-btn:hover svg {
+    transform: translateX(4px);
+  }
+
+  /* List Item Hover */
+  .services-list li {
+    transition: background 0.3s ease;
+    padding: 8px 12px;
+    margin: 0 -12px;
+    border-radius: 8px;
+  }
+
+  .services-list li:hover {
+    background: rgba(135, 140, 83, 0.05);
+  }
+
+  /* Animation */
+  .package-card {
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+  }
+
+  .package-card:nth-child(1) { animation-delay: 0.1s; }
+  .package-card:nth-child(2) { animation-delay: 0.2s; }
+  .package-card:nth-child(3) { animation-delay: 0.3s; }
+  .package-card:nth-child(4) { animation-delay: 0.4s; }
+  .package-card:nth-child(5) { animation-delay: 0.5s; }
+  .package-card:nth-child(6) { animation-delay: 0.6s; }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .page-header h1 {
+      font-size: 32px !important;
+    }
+    .package-image {
+      height: 200px !important;
+    }
+    .modal-dialog {
+      margin: 1rem;
+    }
+    .modal-body .row > div {
+      margin-bottom: 1rem;
+    }
+    .accordion-button {
+      font-size: 14px;
+    }
+  }
+</style>
+
+{% endblock %}

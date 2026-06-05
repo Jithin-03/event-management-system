@@ -1,0 +1,144 @@
+{% extends 'clientapp/base_nav.html' %}
+{% block preloader %}
+{% endblock %}
+{% block main_content %}
+<div class="chat-container">
+    <div class="chat-header">
+        <h4>Chat with Manager</h4>
+        <p>Booking ID: {{ booking.id }}</p>
+        <p>Event Date: {{ booking.event_date }}</p>
+    </div>
+    
+    <div class="chat-messages" id="chat-messages">
+        {% for message in chat_messages %}
+        {% if message.sender.role == 'Admin' %}
+        <div class="message admin-message">
+                <div class="message-content">
+                    <p>{{ message.content }}</p>
+                    <small>{{ message.timestamp|date:"Y-m-d H:i" }} | {{ message.sender.email }}</small>
+                </div>
+        </div>
+        {% else %}
+        <div class="message client-message">
+                <div class="message-content">
+                    <p>{{ message.content }}</p>
+                    <small>{{ message.timestamp|date:"Y-m-d H:i" }} | {{ message.sender.email }}</small>
+                </div>
+        </div>
+        {% endif %}
+        {% empty %}
+            <div class="no-messages">
+                <p>No messages yet. Start the conversation!</p>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="chat-input">
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="message" placeholder="Type your message..." required>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+</div>
+
+<style>
+.chat-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    border: 1px solid #ddd;
+    border-radius: 50px;
+    overflow: hidden;
+    margin-top: 30px;
+}
+
+.chat-header {
+    background-color: rgba(135, 140, 83, 0.1);
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.chat-messages {
+    height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+    background-color: #f9f9f9;
+}
+
+.message {
+    margin-bottom: 15px;
+    display: flex;
+}
+
+.client-message {
+    justify-content: flex-end;
+}
+
+.admin-message {
+    justify-content: flex-start;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 10px 15px;
+    border-radius: 18px;
+    background-color: #e9e9e9;
+}
+
+.client-message .message-content {
+    background-color:  #f1f0f0;
+}
+
+.admin-message .message-content {
+    background-color: #dcf8c6;
+}
+
+.no-messages {
+    text-align: center;
+    padding: 20px;
+    color: #888;
+}
+
+.chat-input {
+    padding: 15px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    width: 100%;
+}
+.chat-input form {
+    display: flex;
+    width: 100%;
+}
+
+.chat-input input {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    margin-right: 10px;
+    width: 78%;
+}
+
+.chat-input button {
+    padding: 10px 15px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    width: 20%;
+}
+
+.chat-input button:hover {
+    background-color: #45a049;
+}
+</style>
+
+<script>
+// Auto-scroll to bottom of messages
+document.addEventListener('DOMContentLoaded', function() {
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "index_nav.html" %}
+{% load static %}
+
+{% block main_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center min-vh-100 align-items-center">
+        <div class="col-lg-5 col-md-8">
+
+            <div class="login-card">
+
+                <!-- Header -->
+                <div class="card-header text-center">
+                    <h2>Login</h2>
+                    <p>Welcome back! Please login to your account.</p>
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Login Form -->
+                    <form method="POST" action="{% url 'login' %}">
+                        {% csrf_token %}
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                            <div class="input-block">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" fill="none" viewBox="0 0 20 21">
+                                    <path d="M1.66667 6.3335L8.47077 11.0964C9.02175 11.482 9.29724 11.6749 9.59689 11.7496C9.86158 11.8156 10.1384 11.8156 10.4031 11.7496C10.7028 11.6749 10.9783 11.482 11.5292 11.0964L18.3333 6.3335M5.66667 17.1668H14.3333C15.7335 17.1668 16.4335 17.1668 16.9683 16.8943C17.4387 16.6547 17.8212 16.2722 18.0609 15.8018C18.3333 15.267 18.3333 14.567 18.3333 13.1668V7.8335C18.3333 6.43336 18.3333 5.7333 18.0609 5.19852C17.8212 4.72811 17.4387 4.34566 16.9683 4.10598C16.4335 3.8335 15.7335 3.8335 14.3333 3.8335H5.66667C4.26654 3.8335 3.56647 3.8335 3.0317 4.10598C2.56129 4.34566 2.17884 4.72811 1.93916 5.19852C1.66667 5.7333 1.66667 6.43336 1.66667 7.8335V13.1668C1.66667 14.567 1.66667 15.267 1.93916 15.8018C2.17884 16.2722 2.56129 16.6547 3.0317 16.8943C3.56647 17.1668 4.26654 17.1668 5.66667 17.1668Z" stroke="#92949F" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                {{ form.email }}
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-4">
+                            <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                            <div class="input-block">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" fill="none" viewBox="0 0 20 21">
+                                    <path d="M16.6667 18C16.6667 16.837 16.6667 16.2555 16.5231 15.7824C16.2 14.717 15.3663 13.8834 14.3009 13.5602C13.8278 13.4167 13.2463 13.4167 12.0833 13.4167H7.91667C6.75369 13.4167 6.17221 13.4167 5.69904 13.5602C4.63371 13.8834 3.80003 14.717 3.47686 15.7824C3.33333 16.2555 3.33333 16.837 3.33333 18M13.75 6.75C13.75 8.82107 12.0711 10.5 9.99999 10.5C7.92893 10.5 6.24999 8.82107 6.24999 6.75C6.24999 4.67893 7.92893 3 9.99999 3C12.0711 3 13.75 4.67893 13.75 6.75Z" stroke="#92949F" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                {{ form.password }}
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Remember Me -->
+                        <div class="mb-4">
+                            <div class="cus-checkBox">
+                                <input type="checkbox" id="remember" name="remember">
+                                <label for="remember">Remember me</label>
+                            </div>
+                        </div>
+
+                        <!-- Non-field errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger mb-4">
+                                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Login Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="cus-btn">Login</button>
+                        </div>
+
+                    </form>
+
+                    <!-- Footer links -->
+                    <div class="mt-4 text-center">
+                        <p>Don't have an account? <a href="{% url 'register' %}" class="hover-content">Register here</a></p>
+                        <p class="mt-2">Forgot your password? <a href="#" class="hover-content">Reset it here</a></p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Add custom CSS for login form styling -->
+<style>
+.login-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.login-card .card-header {
+    background: linear-gradient(135deg, #878C53 0%, #6B7333 100%);
+    color: #ffffff;
+    padding: 2rem;
+    border: none;
+}
+
+.login-card .card-header h2 {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.login-card .card-body {
+    padding: 2rem;
+}
+
+.input-block {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.input-block svg {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #92949F;
+}
+
+.input-block input {
+    width: 100%;
+    padding: 12px 15px 12px 45px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.input-block input:focus {
+    border-color: #878C53;
+    box-shadow: 0 0 0 0.2rem rgba(135, 140, 83, 0.25);
+}
+
+.cus-checkBox {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.cus-checkBox input {
+    margin-right: 10px;
+}
+
+.cus-checkBox label {
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.btn-close {
+    filter: brightness(0) invert(1);
+}
+</style>
+{% endblock %}

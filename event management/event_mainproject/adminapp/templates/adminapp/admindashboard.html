@@ -1,0 +1,321 @@
+{% extends "adminapp/admin_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ================= SUMMARY CARDS ================= -->
+<div class="summary-cards">
+
+    <div class="summary-card booking">
+        <div class="card-icon booking">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="card-content">
+            <h3>{{ total_bookings }}</h3>
+            <p>Total Bookings</p>
+        </div>
+    </div>
+
+    <div class="summary-card event">
+        <div class="card-icon event">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="card-content">
+            <h3>{{ approved_bookings }}</h3>
+            <p>Approved Bookings</p>
+        </div>
+    </div>
+
+    <div class="summary-card payment">
+        <div class="card-icon payment">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="card-content">
+            <h3>{{ pending_bookings }}</h3>
+            <p>Pending Bookings</p>
+        </div>
+    </div>
+
+    <div class="summary-card revenue">
+        <div class="card-icon revenue">
+            <i class="fas fa-indian-rupee-sign"></i>
+        </div>
+        <div class="card-content">
+            <h3>₹ {{ total_revenue }}</h3>
+            <p>Total Revenue</p>
+        </div>
+    </div>
+
+    <div class="summary-card user">
+        <div class="card-icon user">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="card-content">
+            <h3>{{ total_clients }}</h3>
+            <p>Total Clients</p>
+        </div>
+    </div>
+
+    <div class="summary-card booking">
+        <div class="card-icon booking">
+            <i class="fas fa-box"></i>
+        </div>
+        <div class="card-content">
+            <h3>{{ total_packages }}</h3>
+            <p>Active Packages</p>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ================= CHART ROW 1 ================= -->
+<div class="row">
+
+    <!-- Revenue -->
+    <div class="col-lg-8">
+        <div class="dashboard-table">
+            <div class="table-header">
+                <h3>Monthly Revenue Overview</h3>
+            </div>
+            <canvas id="revenueChart" height="120"></canvas>
+        </div>
+    </div>
+
+    <!-- Category Pie -->
+    <div class="col-lg-4">
+        <div class="dashboard-table">
+            <div class="table-header">
+                <h3>Most Booked Categories</h3>
+            </div>
+            <canvas id="categoryPieChart" height="120"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ================= PACKAGE GRAPH ================= -->
+<div class="row mt-4">
+    <div class="col-lg-12">
+        <div class="dashboard-table">
+            <div class="table-header">
+                <h3>Most Booked Packages</h3>
+            </div>
+            <canvas id="packageBarChart" height="110"></canvas>
+        </div>
+    </div>
+</div>
+
+
+<!-- ================= TABLE SECTION ================= -->
+<div class="row mt-4">
+
+    <!-- Recent Bookings -->
+    <div class="col-lg-6">
+        <div class="dashboard-table">
+            <div class="table-header">
+                <h3>Recent Bookings</h3>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Category</th>
+                        <th>Package</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr>
+                        <td>
+    {{ booking.user.fname }} {{ booking.user.lname }}
+</td>
+                        <td>{{ booking.category.name }}</td>
+                        <td>{{ booking.package.name }}</td>
+                        <td>
+                            <span class="status-badge
+                                {% if booking.status == 'pending' %}
+                                    status-pending
+                                {% elif booking.status == 'approved' %}
+                                    status-approved
+                                {% else %}
+                                    status-in-progress
+                                {% endif %}
+                            ">
+                                {{ booking.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No bookings found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+
+    <!-- Recent Feedback -->
+    <div class="col-lg-6">
+        <div class="dashboard-table">
+            <div class="table-header">
+                <h3>Recent Feedback</h3>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for feedback in recent_feedbacks %}
+                    <tr>
+                        <td>{{ feedback.user.fname }} {{ feedback.user.lname }}</td>
+                        <td>{{ feedback.review|truncatechars:40 }}</td>
+                        <td>{{ feedback.created_at|date:"d M Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">No feedback available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+      {% block extra_css %}
+<style>
+
+/* ================= DASHBOARD TEXT FIX ================= */
+
+/* force dark readable text inside dashboard */
+.main-content,
+.main-content * {
+    color: #0f172a;
+}
+
+/* keep icons colored */
+.card-icon i {
+    color: white !important;
+}
+
+/* headings */
+.dashboard-table h3,
+.summary-card h3 {
+    color: #0f172a !important;
+}
+
+/* paragraph labels */
+.summary-card p {
+    color: #475569 !important;
+}
+
+/* table text */
+.table th,
+.table td {
+    color: #0f172a !important;
+}
+
+/* badge readability */
+.status-badge {
+    font-weight: 600;
+}
+
+/* prevent sidebar color override */
+.dashboard-table,
+.summary-card {
+    background: #ffffff;
+}
+
+</style>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+/* ========= REVENUE LINE ========= */
+new Chart(document.getElementById('revenueChart'), {
+    type: 'line',
+    data: {
+        labels: {{ monthly_labels|safe }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ monthly_revenue|safe }},
+            tension: 0.4,
+            fill: true,
+            borderWidth: 3,
+            backgroundColor: 'rgba(99,102,241,0.15)',
+            borderColor: '#6366f1'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+
+/* ========= CATEGORY PIE ========= */
+new Chart(document.getElementById('categoryPieChart'), {
+    type: 'pie',
+    data: {
+        labels: {{ category_labels|safe }},
+        datasets: [{
+            data: {{ category_data|safe }},
+            backgroundColor: [
+                '#6366f1','#10b981','#f59e0b',
+                '#ef4444','#3b82f6','#8b5cf6','#14b8a6'
+            ]
+        }]
+    },
+    options: {
+        plugins:{ legend:{ position:'bottom' } }
+    }
+});
+
+
+/* ========= PACKAGE BAR GRAPH ========= */
+new Chart(document.getElementById('packageBarChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ package_labels|safe }},
+        datasets: [{
+            label: 'Bookings',
+            data: {{ package_data|safe }},
+            backgroundColor: '#10b981',
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive:true,
+        plugins:{ legend:{ display:false }},
+        scales:{
+            y:{ beginAtZero:true, ticks:{ precision:0 }}
+        }
+    }
+});
+
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'clientapp/base_nav.html' %}
+{% load static %}
+
+{% block main_content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient text-white py-4" style="background-color: #878C53;">
+                    <h4 class="mb-0 text-center">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Pay Advance for Bill No: {{ booking.id }}
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Bill No</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-hashtag text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control border-start-0" value="{{ booking.id }}" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Advance Amount</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-rupee-sign text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control border-start-0" value="₹{{ booking.advance_amount }}" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Mode of Payment</label>
+                            <select class="form-select" name="mode_of_payment" required>
+                                <option value="">Select payment method</option>
+                                <option value="Online">Online</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Cash">Cash</option>
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" style="background-color: #878C53; border-color: #878C53;">
+                                <i class="fas fa-check-circle me-2"></i>Submit Payment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer bg-light py-3 text-center">
+                    <small class="text-muted">Your payment information is secure and encrypted.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:read-only, .form-select:read-only {
+        background-color: #f8f9fa;
+        cursor: not-allowed;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #878C53;
+        box-shadow: 0 0 0 0.2rem rgba(135, 140, 83, 0.25);
+    }
+    
+    .btn-primary:hover {
+        background-color: #6d7343;
+        border-color: #6d7343;
+    }
+    
+    .card {
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
